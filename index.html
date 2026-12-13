@@ -665,6 +665,14 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
         <button type="button" class="btn-main btn-block" id="set-tg-save">حفظ إعدادات تيليجرام</button>
       </div>
       <p id="set-tg-msg" class="dim" role="status" hidden></p>
+      <p style="margin:14px 0 4px;font-size:14px"><b>نسخة احتياطية على Google Drive (اختياري)</b></p>
+      <p class="dim" style="line-height:1.8">لو شغّلتها، التطبيق يبعت نسخة من بياناتك (بدون صور) لحساب صاحب التطبيق على Google Drive مرة كل 24 ساعة، وبتتحفظ بره الجهاز تلقائياً لو الجوال ضاع أو اتكسر. <b>مقفولة افتراضياً، ومفيش أي بيانات بتتبعت لـ Drive من غير ما تشغّلها بنفسك.</b></p>
+      <label class="lbl" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-drive-auto" style="width:auto;margin:0"> <span>نسخ احتياطي تلقائي على Google Drive</span></label>
+      <div class="row2">
+        <button type="button" class="btn-ghost btn-block" id="set-drive-send">إرسال نسخة احتياطية الآن</button>
+        <button type="button" class="btn-main btn-block" id="set-drive-save">حفظ إعداد Drive</button>
+      </div>
+      <p id="set-drive-msg" class="dim" role="status"></p>
       <p style="margin:8px 0 4px;font-size:14px">استعادة نسخة:</p>
       <input type="file" id="set-restore" accept=".json" aria-label="ملف النسخة الاحتياطية">
       <div id="set-restore-confirm" hidden style="margin-top:10px;border:1px solid var(--amber);border-radius:10px;padding:10px">
@@ -994,9 +1002,9 @@ function parseNum(raw) {
 
 function emptyState() {
   return { products: [], invoices: [], debts: [], expenses: [], purchases: [], closedMonths: [],
-    activation: null, usedCodes: {}, lastBackupAt: null,
+    activation: null, usedCodes: {}, lastBackupAt: null, lastDriveBackupAt: null,
     drawer: { date: "", opening: 0, withdrawals: [] },
-    settings: { shopName: "", shopType: "", bankAcc: "", accounts: [], nextInvoice: 1, lowStockLimit: 3, ownerPin: "", recoveryCode: "", whatsapp: "", ownerWa: OWNER_WA_DEFAULT, paperSize: "a4", secCurrency: "", secRate: 0, tgBotToken: "", tgChatId: "", tgAutoBackup: false } };
+    settings: { shopName: "", shopType: "", bankAcc: "", accounts: [], nextInvoice: 1, lowStockLimit: 3, ownerPin: "", recoveryCode: "", whatsapp: "", ownerWa: OWNER_WA_DEFAULT, paperSize: "a4", secCurrency: "", secRate: 0, tgBotToken: "", tgChatId: "", tgAutoBackup: false, driveAutoBackup: false } };
 }
 function normalizeState(d) {
   var s = emptyState();
@@ -1057,6 +1065,8 @@ function normalizeState(d) {
   });
   /* آخر نسخة احتياطية ناجحة (v14، إضافي): null للمحلات القديمة = بانر التذكير يظهر */
   s.lastBackupAt = d.lastBackupAt ? +d.lastBackupAt : null;
+  /* آخر نسخة ناجحة أُرسلت إلى Google Drive (v14، إضافي): null = لم تُرسل أي نسخة بعد */
+  s.lastDriveBackupAt = d.lastDriveBackupAt ? +d.lastDriveBackupAt : null;
   /* الدرج (F3، إضافي): عهدة أول اليوم + سحوبات نقدية — محلات قديمة بتبدأ فاضية (رصيد 0) */
   if (d.drawer) {
     s.drawer.date = d.drawer.date || "";
@@ -1090,6 +1100,8 @@ function normalizeState(d) {
     s.settings.tgBotToken = d.settings.tgBotToken || "";
     s.settings.tgChatId = d.settings.tgChatId || "";
     s.settings.tgAutoBackup = !!d.settings.tgAutoBackup;
+    /* نسخ Drive التلقائي (v14، اختياري ومقفول افتراضياً): false للمحلات القديمة = مفيش أي إرسال */
+    s.settings.driveAutoBackup = !!d.settings.driveAutoBackup;
   }
   if (d.activation && d.activation.code) {
     var at = +d.activation.at || Date.now();
@@ -3106,7 +3118,9 @@ var BACKUP_BIG_BYTES = 30 * 1024 * 1024; /* 30 ميغابايت */
 /* نص إشعار الحجم الأخير للنسخة الكاملة — بيحتفظ بيه downloadBackup عشان
    معالج زر النسخة الكاملة يدمجه في رسالة الاكتمال بدل ما يستبدله ويمحيه */
 var lastFullBackupNotice = "";
-function downloadBackup(full) {
+/* بناء أجزاء النسخة الاحتياطية (مشترك بين التنزيل المحلي وإرسال Drive):
+   بيرجع Promise بأجزاء الـ Blob جاهزة للتجميع — نفس الصيغة بالظبط في الحالتين */
+function buildBackupParts(full) {
   /* صيغة النسخة (v11): سطر أول فيه الحالة كاملة بصورها مرجعية بالمعرّفات بس
      (transferImgId)، وبعده سطر لكل صورة: {"id":..., "data":...}. الاستعادة
      بتقرأ السطور تدريجياً وتكتب كل صورة في IndexedDB وتتخلص منها، فملف
@@ -3143,7 +3157,11 @@ function downloadBackup(full) {
       });
     });
   });
-  return chain.then(function () {
+  return chain.then(function () { return parts; });
+}
+/* التنزيل المحلي للنسخة (نفس الأجزاء اللي بيبنيها buildBackupParts) */
+function downloadBackup(full) {
+  return buildBackupParts(full).then(function (parts) {
     var blob = new Blob(parts, { type: "application/json" });
     if (full) {
       /* إشعار بالحجم (v11): الرسالة دي بتظهر بعد بناء الـ Blob والتنزيل بيبدأ
@@ -3318,6 +3336,79 @@ function tgSendBackup(blob, full) {
     .then(function (r) { return r.json().catch(function () { return {}; }); })
     .then(function (j) { return !!(j && j.ok); })
     .catch(function () { return false; });
+}
+/* ================= النسخ الاحتياطي على Google Drive (v14، اختياري ومقفول افتراضياً) =================
+   نفس نمط عدّاد التفعيلات: رابط /exec عام لصاحب التطبيق (مش سر)، POST بـ mode:'no-cors'
+   وقائمة انتظار محلية بتتفلّش عند الفتح. مفيش أي بيانات بتتبعت لـ Drive إلا لو
+   التبديل شغّال — والرد ما بيتقريش مع no-cors، فنجاح الـ fetch نفسه هو «تم الإرسال». */
+var BACKUP_ENDPOINT = "https://script.google.com/macros/s/AKfycbxq9kXlBR-OUnTIfSoyrV5qRQNZZC3oDpfaBGU-qOt4gY1Du0d6UXz5rH70AyrmeiNW/exec";
+var PENDING_BACKUP_KEY = "dftr_pending_backups";
+var DRIVE_BACKUP_INTERVAL = 24 * 60 * 60 * 1000; /* 24 ساعة */
+function setDriveMsg(msg) { var n = $("set-drive-msg"); if (!n) return; n.textContent = msg; n.hidden = !msg; }
+function saveDriveSettings() {
+  S.settings.driveAutoBackup = !!$("set-drive-auto").checked;
+}
+function updateDriveBackupStatus() {
+  var n = $("set-drive-msg");
+  if (!n) return;
+  var pending = [];
+  try { pending = JSON.parse(localStorage.getItem(PENDING_BACKUP_KEY) || "[]"); } catch (e) {}
+  if (S.lastDriveBackupAt) {
+    n.textContent = "آخر نسخة على Drive: " + fmtDT(S.lastDriveBackupAt) + (pending.length ? " — وفي نسخة معلّقة هتتبعت أول ما ييجي إنترنت" : "");
+  } else if (pending.length) {
+    n.textContent = "لم تُرسل أي نسخة بعد — وفي نسخة معلّقة هتتبعت أول ما ييجي إنترنت";
+  } else {
+    n.textContent = "لم تُرسل أي نسخة بعد";
+  }
+  n.hidden = false;
+}
+/* بيحط علامة في قائمة الانتظار (نسخة واحدة معلّقة تكفي — النسخة لقطة كاملة
+   للحالة الحالية، فالمحتوى بيتبني طازة وقت الإرسال مش وقت التقييد) */
+function queueDriveBackup() {
+  try {
+    var pending = JSON.parse(localStorage.getItem(PENDING_BACKUP_KEY) || "[]");
+    if (!pending.length) {
+      pending.push({ at: Date.now() });
+      localStorage.setItem(PENDING_BACKUP_KEY, JSON.stringify(pending));
+    }
+  } catch (e) {}
+}
+/* بيبني نص النسخة بنفس صيغة التصدير اليدوي (buildBackupParts، بدون صور)
+   ويبعتها لمستقبل Drive. بيرجع Promise<boolean>: true لو اتبعت، false لو
+   فشل (بيبقى في القائمة للفتح التالي). ما بيبعتش حاجة أبداً لو التبديل مقفول. */
+function driveSendBackup() {
+  if (!S.settings.driveAutoBackup) return Promise.resolve(false);
+  return buildBackupParts(false).then(function (parts) {
+    return new Blob(parts, { type: "application/json" }).text();
+  }).then(function (text) {
+    var payload = { shop: S.settings.shopName || "", code: (S.activation && S.activation.code) || "", at: Date.now(), backup: text };
+    return fetch(BACKUP_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload)
+    });
+  }).then(function () {
+    S.lastDriveBackupAt = Date.now();
+    try { localStorage.setItem(PENDING_BACKUP_KEY, "[]"); } catch (e) {}
+    store();
+    updateDriveBackupStatus();
+    return true;
+  }).catch(function () {
+    queueDriveBackup();
+    updateDriveBackupStatus();
+    return false;
+  });
+}
+/* بيتنده عند الفتح: لو التبديل شغّال وفي نسخة معلّقة أو عدّى 24 ساعة من آخر
+   إرسال ناجح، بيبعت نسخة طازة. غير كده ما بيعملش حاجة. */
+function flushDriveBackups() {
+  if (!S.settings.driveAutoBackup) return;
+  var pending = [];
+  try { pending = JSON.parse(localStorage.getItem(PENDING_BACKUP_KEY) || "[]"); } catch (e) { pending = []; }
+  var due = pending.length > 0 || !S.lastDriveBackupAt || (Date.now() - S.lastDriveBackupAt >= DRIVE_BACKUP_INTERVAL);
+  if (!due) return;
+  driveSendBackup();
 }
 function csvCell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
 function exportSalesCsv() {
@@ -4085,6 +4176,8 @@ function renderAll() {
   $("set-tg-token").value = S.settings.tgBotToken || "";
   $("set-tg-chat").value = S.settings.tgChatId || "";
   $("set-tg-auto").checked = !!S.settings.tgAutoBackup;
+  $("set-drive-auto").checked = !!S.settings.driveAutoBackup;
+  updateDriveBackupStatus();
 
   /* البيع */
   $("p-q").addEventListener("input", debounce(onPosSearch, 200));
@@ -4362,6 +4455,7 @@ function renderAll() {
     S.settings.secRate = (isFinite(sr) && sr > 0) ? round2(sr) : 0;
     S.settings.ownerWa = $("set-owner-wa").value.replace(/[^0-9]/g, "") || OWNER_WA_DEFAULT;
     saveTelegramSettings(); /* إعدادات تيليجرام بتتحفظ مع باقي الإعدادات */
+    saveDriveSettings(); /* تبديل Drive بيتتحفظ مع باقي الإعدادات */
     setSettingsMsg("تم حفظ الإعدادات");
     store();
   };
@@ -4397,6 +4491,27 @@ function renderAll() {
       else setTgMsg("فشل الإرسال — تأكد من التوكن ورقم المحادثة" + (j && j.description ? " (" + j.description + ")" : ""));
     }).catch(function () {
       setTgMsg("تعذّر الوصول لتيليجرام — تأكد من الإنترنت وحاول تاني");
+    });
+  };
+  /* Drive (v14): حفظ التبديل + زر إرسال يدوي بيبعت نسخة طازة فوراً.
+     الإرسال اليدوي بيحفظ حالة التبديل الأول من نفس الشاشة عشان ما يتبعتش
+     حاجة والتبديل مطفي — ولو الـ fetch نفسه فشل (مفيش إنترنت) النسخة
+     بتفضل في القائمة وبتتبعت عند الفتح التالي */
+  $("set-drive-save").onclick = function () {
+    saveDriveSettings();
+    setDriveMsg("تم حفظ إعداد Drive" + (S.settings.driveAutoBackup ? " — النسخ التلقائي شغّال مرة كل 24 ساعة" : " — النسخ التلقائي مقفول"));
+    store();
+    updateDriveBackupStatus();
+    if (S.settings.driveAutoBackup) flushDriveBackups();
+  };
+  $("set-drive-send").onclick = function () {
+    saveDriveSettings();
+    store();
+    if (!S.settings.driveAutoBackup) { setDriveMsg("شغّل «نسخ احتياطي تلقائي على Google Drive» الأول، وبعدين ابعت النسخة"); return; }
+    setDriveMsg("جارٍ إرسال النسخة الاحتياطية إلى Google Drive…");
+    driveSendBackup().then(function (ok) {
+      if (ok) setDriveMsg("تم إرسال النسخة إلى Google Drive — آخر نسخة: " + fmtDT(S.lastDriveBackupAt));
+      else setDriveMsg("تعذّر الإرسال — ستتم إعادة المحاولة");
     });
   };
   /* حذف صور الإشعارات المؤكدة القديمة (v12): بيحرّر مساحة IndexedDB من
@@ -4955,6 +5070,7 @@ function renderAll() {
   renderAll();
   refreshGate(); /* لو التطبيق لسه ما اتفعّل، شاشة التفعيل بتقفل كل حاجة لحد إدخال كود صحيح */
   flushActivations(); /* إرسال أي تفعيلات معلّقة من فتحات سابقة بدون إنترنت */
+  flushDriveBackups(); /* نسخة Drive: معلّقة أو مستحقة (24 ساعة) — بس لو التبديل شغّال */
   /* طلب تخزين دائم من المتصفح: بيقلل احتمال حذف بيانات التطبيق تلقائياً
      لما الجهاز يضغط على التخزين. منطق v10: العلم daftar_persist_asked
      بيتكتب بس لو persist() رجعت true فعلاً — النسخة القديمة كانت بتكتبه
