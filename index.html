@@ -228,6 +228,11 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
     <div class="card warn-card" id="dash-unconfirmed" hidden></div>
     <div class="card warn-card" id="dash-expiry" hidden></div>
 
+    <div class="card" id="dash-pulse-card">
+      <h3>💡 نبض المحل</h3>
+      <div id="d-pulse"></div>
+    </div>
+
     <div class="card">
       <h3>فواتير اليوم</h3>
       <div id="d-invoices"></div>
@@ -2997,6 +3002,106 @@ function setSettingsMsg(msg) { var n = $("set-msg"); n.textContent = msg; n.hidd
 /* ================= العرض الكلي ================= */
 
 /* ================= لوحة التحكم ================= */
+/* ---- نبض المحل: رؤى ذكية من بيانات المحل نفسه (قراءة فقط، بدون تخزين جديد) ---- */
+function renderPulse() {
+  var box = $("d-pulse");
+  if (!box) return;
+  var now = Date.now();
+  var DAY = 86400000;
+  var today = todayKey();
+  var yest = dayKey(now - DAY);
+  var limit = S.settings.lowStockLimit || 3;
+  var lines = [];
+  function line(label, valHtml) {
+    lines.push('<div class="line"><span>' + label + "</span><b>" + valHtml + "</b></div>");
+  }
+  function daysAgo(ts) { return Math.max(0, Math.floor((now - ts) / DAY)); }
+  function qtyOf(inv, sign) {
+    var out = {};
+    inv.forEach(function (i) {
+      if (i.voided || (i.type !== "sale" && i.type !== "return")) return;
+      var s = i.type === "sale" ? 1 : -1;
+      i.items.forEach(function (it) {
+        if (it.productId == null) return;
+        out[it.productId] = (out[it.productId] || 0) + s * (it.sq || 0);
+      });
+    });
+    return out;
+  }
+
+  /* 1 — الأكثر مبيعًا اليوم (صافي كمية: مبيعات − مرتجعات) */
+  var soldToday = qtyOf(dayInvoices(today));
+  var bestId = null, bestQty = 0;
+  Object.keys(soldToday).forEach(function (pid) {
+    if (soldToday[pid] > bestQty) { bestQty = soldToday[pid]; bestId = +pid; }
+  });
+  var best = bestId != null ? prod(bestId) : null;
+  if (best) line("الأكثر مبيعًا اليوم", esc(best.name) + " — " + fmtQty(bestQty) + " " + esc(best.unit));
+  else line("الأكثر مبيعًا اليوم", '<span class="dim">لسه مفيش مبيعات النهاردة</span>');
+
+  /* 2 — أبطأ صنف: مخزّن (كمية > 0) ولم يُبع خلال آخر 30 يوم */
+  var cutoff = now - 30 * DAY;
+  var lastSale = {};
+  S.invoices.forEach(function (i) {
+    if (i.voided || i.type !== "sale") return;
+    i.items.forEach(function (it) {
+      if (it.productId == null) return;
+      if (!lastSale[it.productId] || i.createdAt > lastSale[it.productId]) lastSale[it.productId] = i.createdAt;
+    });
+  });
+  var slow = null, slowDays = -1, slowNever = false;
+  S.products.forEach(function (p) {
+    if (!(p.stock > 0)) return;
+    var ls = lastSale[p.id];
+    if (ls == null) { if (!slowNever) { slow = p; slowNever = true; slowDays = -1; } }
+    else if (!slowNever) {
+      var d = daysAgo(ls);
+      if (d >= 30 && d > slowDays) { slow = p; slowDays = d; }
+    }
+  });
+  if (slow) {
+    line("أبطأ صنف", esc(slow.name) + (slowNever ? ' — <span class="dim">لم يُبع من قبل</span>' : " — منذ " + slowDays + " يوم"));
+  }
+
+  /* 3 — أقدم دين غير مسدّد (تاريخه من فاتورة البيع الأصلية) */
+  var oldest = null, oldestTs = null;
+  S.debts.forEach(function (d) {
+    if (!(d.remaining > 0)) return;
+    var inv = d.invoiceId != null ? S.invoices.filter(function (x) { return x.id === d.invoiceId; })[0] : null;
+    var ts = inv ? inv.createdAt : 0;
+    if (oldest == null || ts < oldestTs) { oldest = d; oldestTs = ts; }
+  });
+  if (oldest) {
+    line("دين قديم يستحق المتابعة", esc(oldest.customer) + " — " + money(oldest.remaining) + (oldestTs ? " — منذ " + daysAgo(oldestTs) + " يوم" : ""));
+  } else {
+    line("دين قديم يستحق المتابعة", '<span class="dim">مفيش ديون قديمة</span>');
+  }
+
+  /* 4 — اقتراح طلب النواقص: معدل البيع اليومي (آخر 30 يوم) × 7 أيام، تقريب لأعلى، حد أدنى 1 */
+  var sold30 = qtyOf(S.invoices.filter(function (i) { return i.createdAt >= cutoff; }));
+  var low = S.products.filter(function (p) { return p.stock <= limit; }).sort(function (a, b) { return a.stock - b.stock; });
+  low.slice(0, 3).forEach(function (p) {
+    var rate = Math.max(0, sold30[p.id] || 0) / 30;
+    var sug = Math.max(1, Math.ceil(rate * 7));
+    line("اطلب: " + esc(p.name), fmtQty(sug) + " " + esc(p.unit));
+  });
+
+  /* 5 — مبيعات اليوم مقابل أمبارح (صافي مبيعات) */
+  var tSales = computeStats(dayInvoices(today)).netSales;
+  var ySales = computeStats(dayInvoices(yest)).netSales;
+  if (tSales === 0 && ySales === 0) {
+    line("مبيعات اليوم مقابل أمبارح", '<span class="dim">لسه مفيش مبيعات للمقارنة</span>');
+  } else if (ySales === 0) {
+    line("مبيعات اليوم مقابل أمبارح", money(tSales) + ' — <span class="dim">أمبارح مفيش مبيعات</span>');
+  } else {
+    var pct = Math.round((tSales - ySales) / ySales * 100);
+    var txt = pct === 0 ? "زي أمبارح" : (pct > 0 ? "+" + pct + "% عن أمبارح" : "−" + Math.abs(pct) + "% عن أمبارح");
+    line("مبيعات اليوم مقابل أمبارح", money(tSales) + " (" + txt + ")");
+  }
+
+  box.innerHTML = lines.join("");
+}
+
 function renderDashboard() {
   var dash = $("tab-dashboard");
   if (!dash) return;
@@ -3061,6 +3166,7 @@ function renderDashboard() {
       row.onclick = function () { lowOnly = true; renderStockList(); goTo("stock", "s-card-list"); };
     });
   }
+  renderPulse();
 }
 
 function renderAll() {
