@@ -961,8 +961,8 @@ var ACT_CODES = ["DFT-2DZD-ENJQ", "DFT-3NF2-RZF2", "DFT-3ZRW-EZUZ", "DFT-5W5N-E5
   "DFT-9MKX-9V6J", "DFT-CF58-UD58", "DFT-FD8P-RMWR", "DFT-KQGG-DR7S", "DFT-KW33-PXXC",
   "DFT-M5FD-ZFCQ", "DFT-MXZG-YBJT", "DFT-NH8Q-SENT", "DFT-P6SR-WD63", "DFT-T3YZ-QH3G",
   "DFT-TNKA-G3CV", "DFT-UUM2-TP2W", "DFT-V4D3-92RB", "DFT-VFHT-872U", "DFT-XGJ6-CCAK"];
-/* نوع المحل المرتبط ببعض أكواد التفعيل: بيتطبق مرة واحدة وقت التفعيل بس،
-   ومش بيغيّر نوع محل مفعّل قبل كده أو اختار نوعه بنفسه */
+/* نوع المحل المرتبط ببعض أكواد التفعيل: بيتطبق وقت التفعيل، وبيتكمّل عند الفتح
+   لمحل فعّل قبل الميزة — بس لو النوع لسه فاضي/«عام»، ومش بيغيّر اختيار المحل */
 var CODE_SHOP_TYPES = {
   "DFT-2DZD-ENJQ": "بقالة",
   "DFT-3NF2-RZF2": "بقالة",
@@ -1383,6 +1383,17 @@ function applyShopTypeDefaults() {
     }
   });
   if ($("f-cat")) syncFormExpiry();
+}
+/* محلات فعّلت قبل ربط الكود بالمجال: عند الفتح نكمّل النوع من الكود المحفوظ
+   بس لو لسه فاضي/«عام» — أي نوع اختاره المحل بنفسه ما يتلمسش أبداً */
+function applyCodeShopTypeOnLoad() {
+  var code = S.activation && S.activation.code;
+  var codeType = code && CODE_SHOP_TYPES[code];
+  if (!codeType || (S.settings.shopType && S.settings.shopType !== "عام")) return;
+  S.settings.shopType = codeType;
+  if ($("set-shop-type")) $("set-shop-type").value = codeType;
+  store();
+  applyShopTypeDefaults();
 }
 function sectionOptions() {
   var extra = [];
@@ -5418,6 +5429,7 @@ function renderAll() {
 
   $("storage-warn-close").onclick = function () { $("storage-warn").hidden = true; };
 
+  applyCodeShopTypeOnLoad(); /* تكميل مجال محل فعّل قبل ربط الكود بالمجال */
   renderAll();
   applyShopTypeDefaults(); /* خانات القسم الافتراضية على مجال المحل من أول فتح */
   refreshGate(); /* لو التطبيق لسه ما اتفعّل، شاشة التفعيل بتقفل كل حاجة لحد إدخال كود صحيح */
