@@ -3011,7 +3011,7 @@ function renderDashboard() {
   var salesCount = day.filter(function (i) { return !i.voided && i.type === "sale"; }).length;
   $("d-sales").textContent = money(st.netSales);
   $("d-sales-sub").textContent = salesCount + " فاتورة بيع";
-  $("d-profit").textContent = money(st.netProfit);
+  $("d-profit").textContent = money(st.profit);
   $("d-profit-sub").textContent = "صافي الربح بعد المرتجعات";
   var debtTotal = round2(S.debts.reduce(function (a, d) { return a + d.remaining; }, 0));
   $("d-debts").textContent = money(debtTotal);
