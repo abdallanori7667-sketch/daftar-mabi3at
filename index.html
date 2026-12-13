@@ -34,6 +34,39 @@ nav button{background:none;border:0;color:#fff;font:inherit;font-weight:700;font
   padding:14px 2px;min-height:48px;cursor:pointer}
 @media(max-width:480px){nav button{font-size:12.5px;padding:14px 0}}
 nav button.on{background:var(--teal-dark);box-shadow:inset 0 -3px #fff}
+
+#tabs{display:none}
+#appbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--teal);color:#fff;padding:8px 10px}
+#appbar button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;min-height:40px;min-width:42px;font-size:18px;cursor:pointer}
+.appbar-title{flex:1;line-height:1.35;min-width:0}
+.appbar-title b{display:block;font-size:16px}
+.appbar-title span{display:block;font-size:12px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drawer-overlay{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45)}
+#drawer{position:fixed;top:0;bottom:0;right:0;z-index:60;width:min(320px,86vw);background:var(--surface);color:var(--text);overflow-y:auto;box-shadow:-4px 0 16px rgba(0,0,0,.25)}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:14px 12px;border-bottom:1px solid var(--border)}
+.drawer-logo{width:44px;height:44px;border-radius:10px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex:none}
+.drawer-head .t{flex:1;line-height:1.4;min-width:0}
+.drawer-head .t b{display:block;font-size:15px}
+.drawer-head .t span{font-size:12px}
+#drawer-close{background:none;border:0;font-size:20px;color:var(--dim);cursor:pointer;padding:6px}
+.m-home{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--border);padding:13px 14px;font:inherit;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;text-align:right}
+.m-home.on{background:var(--bg)}
+.m-group{border-bottom:1px solid var(--border)}
+.m-group-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:13px 14px;font:inherit;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;text-align:right}
+.m-ico{font-size:18px;width:24px;text-align:center;flex:none}
+.m-title{flex:1}
+.m-chev{color:var(--dim)}
+.m-group-head.open .m-chev{transform:rotate(180deg)}
+.m-items{background:var(--bg)}
+.m-item{display:block;width:100%;background:none;border:0;padding:11px 14px 11px 48px;font:inherit;font-size:14px;color:var(--text);cursor:pointer;text-align:right}
+.m-item.on{background:var(--teal);color:#fff;font-weight:700}
+.card.flash{outline:3px solid var(--teal);outline-offset:2px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.dash-stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:right;cursor:pointer;font:inherit;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.dash-stat span{display:block;font-size:13px;color:var(--dim)}
+.dash-stat b{display:block;font-size:19px;margin:4px 0}
+.warn-card{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;cursor:pointer}
+@media (prefers-color-scheme: dark){.warn-card{background:#422006;color:#fde68a;border-color:#b45309}}
 main{padding:10px;max-width:640px;margin:0 auto}
 .card{background:var(--surface);border-radius:12px;padding:12px;margin-bottom:10px;
   box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -134,6 +167,20 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 </div>
 
 <nav id="tabs" aria-label="أقسام التطبيق"></nav>
+<header id="appbar">
+  <button type="button" id="menu-btn" aria-label="القائمة">☰</button>
+  <div class="appbar-title"><b>دفتر المبيعات</b><span id="app-shop"></span></div>
+  <button type="button" id="dash-btn" aria-label="لوحة التحكم">🏠</button>
+</header>
+<div id="drawer-overlay" hidden></div>
+<aside id="drawer" aria-label="قائمة التطبيق" hidden>
+  <div class="drawer-head">
+    <div class="drawer-logo">د</div>
+    <div class="t"><b>دفتر المبيعات</b><span id="drawer-shop" class="dim"></span></div>
+    <button type="button" id="drawer-close" aria-label="إغلاق القائمة">✕</button>
+  </div>
+  <div id="drawer-menu"></div>
+</aside>
 <div id="lockbar">
   <span id="lock-state">صلاحيات كاملة</span>
   <button type="button" class="btn-ghost" id="lock-btn">قفل بوضع الكاشير</button>
@@ -162,9 +209,51 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 </div>
 
 <main>
-  <!-- ============ البيع ============ -->
-  <section id="tab-pos">
+  <!-- ============ لوحة التحكم ============ -->
+  <section id="tab-dashboard">
     <div class="card">
+      <div class="line" style="border:0;padding-top:0">
+        <div><h3 style="margin:0">لوحة التحكم</h3><span class="dim" id="dash-date"></span></div>
+        <span class="acts"><button type="button" class="btn-main" id="dash-new-sale">+ بيع جديد</button></span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <button type="button" class="dash-stat" id="dash-stat-sales"><span>مبيعات اليوم</span><b id="d-sales">—</b><span id="d-sales-sub"></span></button>
+      <button type="button" class="dash-stat owner-only" id="dash-stat-profit"><span>صافي ربح اليوم</span><b id="d-profit">—</b><span id="d-profit-sub"></span></button>
+      <button type="button" class="dash-stat" id="dash-stat-debts"><span>ديون مستحقة</span><b id="d-debts">—</b><span id="d-debts-sub"></span></button>
+      <button type="button" class="dash-stat" id="dash-stat-low"><span>أصناف ناقصة</span><b id="d-low">—</b><span id="d-low-sub"></span></button>
+    </div>
+
+    <div class="card warn-card" id="dash-unconfirmed" hidden></div>
+    <div class="card warn-card" id="dash-expiry" hidden></div>
+
+    <div class="card">
+      <h3>فواتير اليوم</h3>
+      <div id="d-invoices"></div>
+    </div>
+
+    <div class="card" id="dash-low-card" hidden>
+      <h3>أصناف ناقصة — اطلبها قبل ما تنقطع</h3>
+      <div id="d-low-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>إجراءات سريعة</h3>
+      <div class="row2">
+        <button type="button" class="btn-main" id="dash-act-sale">بيع جديد</button>
+        <button type="button" class="btn-ghost" id="dash-act-item">إضافة صنف</button>
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <button type="button" class="btn-ghost" id="dash-act-report">تقرير اليوم</button>
+        <button type="button" class="btn-ghost owner-only" id="dash-act-backup">نسخة احتياطية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ البيع ============ -->
+  <section id="tab-pos" hidden>
+    <div class="card" id="p-card-search">
       <input id="p-q" class="mb" placeholder="ابحث بالاسم أو الكود" aria-label="ابحث بالاسم أو الكود">
       <select id="p-section" class="mb" aria-label="تصفية حسب القسم"></select>
       <button type="button" class="btn-main btn-block" id="p-scan-btn">📷 صوّر الباركود</button>
@@ -173,7 +262,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <div id="p-list"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="p-card-sale">
       <h3>بيع سريع — صنف أو خدمة غير مسجلة</h3>
       <div class="row3 mb">
         <input id="p-custom-name" placeholder="اسم الصنف / الخدمة" aria-label="اسم الصنف أو الخدمة غير المسجلة">
@@ -236,7 +325,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 
   <!-- ============ المخزون ============ -->
   <section id="tab-stock" hidden>
-    <div class="card">
+    <div class="card" id="s-card-add">
       <h3 id="f-title">إضافة صنف</h3>
       <input id="f-name" class="mb" placeholder="اسم الصنف" aria-label="اسم الصنف">
       <div class="row2 mb">
@@ -276,7 +365,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="s-card-list">
       <h3 id="s-count">الأصناف</h3>
       <input id="s-q" class="mb" placeholder="ابحث بالاسم أو الكود" aria-label="ابحث في المخزون بالاسم أو الكود">
       <select id="s-section" class="mb" aria-label="تصفية المخزون حسب القسم"></select>
@@ -293,7 +382,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <div id="s-list"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="s-card-quick">
       <h3>إدخال سريع — عدة أصناف دفعة واحدة</h3>
       <p class="dim">اكتب كل صنف في سطر (الاسم، الكود، الكمية، سعر البيع، التكلفة) وبعدين اعتمد الكل مرة واحدة. الكميات والأسعار تقبل الكسور العشرية. ولما يكون القسم صيدلية بيظهر حقل تاريخ انتهاء اختياري لكل صنف.</p>
       <label class="lbl"><span>قسم الأصناف</span>
@@ -306,7 +395,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <p id="q-msg" class="dim" role="status" hidden></p>
     </div>
 
-    <div class="card owner-only">
+    <div class="card owner-only" id="s-card-bulk">
       <h3>تعديل أسعار قسم كامل بنسبة مئوية</h3>
       <p class="dim">ارفع أو نزّل سعر البيع لكل أصناف قسم مرة واحدة بدل تعديل صنف صنف.</p>
       <div class="row3 mb">
@@ -319,7 +408,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <p id="bp-msg" class="dim" role="status" hidden></p>
     </div>
 
-    <div class="card">
+    <div class="card" id="s-card-import">
       <h3>استيراد كشف أصناف</h3>
       <p class="dim">الكتابة أو اللصق بيشتغل <b>بدون إنترنت</b>: في كل سطر اكتب الاسم ثم الكمية ثم سعر البيع ثم سعر التكلفة (اختياري). ولما يكون القسم <b>صيدلية</b> تقدر تضيف تاريخ الانتهاء اختيارياً بصيغة YYYY-MM-DD كعمود إضافي بعد السعر والتكلفة — مثال: «بانادول 10 500 400 2027-06-30». قراءة صورة الكشف بتحتاج إنترنت.</p>
       <label class="lbl"><span>قسم الأصناف المستوردة</span>
@@ -338,7 +427,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 
   <!-- ============ التقارير ============ -->
   <section id="tab-reports" hidden>
-    <div class="card">
+    <div class="card" id="r-card-day">
       <h3>تقرير اليوم</h3>
       <label class="lbl"><span>اختر اليوم</span>
         <input type="date" id="r-date" aria-label="اختر اليوم"></label>
@@ -347,7 +436,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <button type="button" class="btn-ghost btn-block" id="r-export-sales" style="margin-top:8px">تصدير المبيعات Excel/CSV (كل الفواتير)</button>
     </div>
 
-    <div class="card owner-only">
+    <div class="card owner-only" id="r-card-exp">
       <h3>مصروفات اليوم</h3>
       <p class="dim">سجّل مصروفات اليوم المختار فوق (كهرباء، إيجار، عمال، ترحيل…) عشان يطلع لك صافي الربح الحقيقي.</p>
       <div class="row2 mb">
@@ -359,7 +448,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <div id="e-list" style="margin-top:6px"></div>
     </div>
 
-    <div class="card owner-only">
+    <div class="card owner-only" id="r-card-stmt">
       <h3>كشف حساب عميل آجل</h3>
       <label class="lbl"><span>اختر العميل</span>
         <select id="cs-customer" aria-label="اختر العميل"></select></label>
@@ -367,7 +456,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <button type="button" class="btn-main btn-block" id="cs-wa" style="margin-top:8px" hidden>إرسال كشف الحساب كامل بالواتساب</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="r-card-inv">
       <div class="line" style="border:0;padding-top:0">
         <h3 style="margin:0">سجل الفواتير</h3>
         <span class="acts"><button type="button" class="btn-ghost" id="r-toggle">كل الأيام</button></span>
@@ -377,12 +466,12 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <div id="r-invoices"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="r-card-debts">
       <h3>الديون</h3>
       <div id="r-debts"></div>
     </div>
 
-    <div class="card owner-only">
+    <div class="card owner-only" id="r-card-closed">
       <h3>الشهور المغلقة (أرشيف)</h3>
       <p class="dim">مجاميع الشهور اللي اتقفلت من الإعدادات بـ«إغلاق شهر» — فواتيرها اتأرشفت في ملف بره الجهاز، والمجاميع دي بتفضل هنا عشان حساباتك التاريخية تفضل كاملة.</p>
       <div id="r-closed-months"></div>
@@ -391,7 +480,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 
   <!-- ============ المشتريات والموردون ============ -->
   <section id="tab-purchases" hidden>
-    <div class="card owner-only">
+    <div class="card owner-only" id="b-card-add">
       <h3>تسجيل شراء آجل من مورد</h3>
       <input id="b-supplier" class="mb" placeholder="اسم المورد / تاجر الجملة" aria-label="اسم المورد">
       <input id="b-details" class="mb" placeholder="بيان البضاعة (مثال: 10 كرتونة سكر)" aria-label="بيان البضاعة المشتراة">
@@ -403,12 +492,12 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <button type="button" class="btn-main btn-block" id="b-add">تسجيل الشراء</button>
     </div>
 
-    <div class="card owner-only">
+    <div class="card owner-only" id="b-card-debts">
       <h3>ديون الموردين — عليك كم ولمنو؟</h3>
       <div id="b-debts"></div>
     </div>
 
-    <div class="card owner-only">
+    <div class="card owner-only" id="b-card-log">
       <h3>سجل المشتريات</h3>
       <div id="b-list"></div>
     </div>
@@ -416,7 +505,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 
   <!-- ============ الإعدادات ============ -->
   <section id="tab-settings" hidden>
-    <div class="card">
+    <div class="card" id="set-card-pin">
       <h3>وضع الكاشير والرقم السري</h3>
       <p class="dim" style="line-height:1.8">لو عيّنت رقماً سرياً، التطبيق بيفتح في <b>وضع الكاشير</b>: العامل يبيع ويطبع الإيصالات بس — بدون سعر التكلفة، بدون الأرباح والمصروفات والمشتريات، وبدون إلغاء فواتير. وانت تفتح كل الصلاحيات بالرقم السري من زر القفل فوق.</p>
       <label class="lbl" id="set-pin-old-row" hidden><span>الرقم السري الحالي (مطلوب للتأكيد قبل تغيير الرقم أو إلغائه)</span>
@@ -428,7 +517,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <p class="dim" style="line-height:1.8">استرداد الرقم السري لو نسيته: لما تحفظ رقماً سرياً جديداً بيظهر لك هنا <b>كود استرداد</b> من 8 أرقام — اكتبه واحتفظ بيه في مكان آمن عندك. لو نسيت الرقم السري، اضغط زر القفل فوق واختار «نسيت الرقم السري؟» وأدخل كود الاسترداد عشان تفتح الصلاحيات وتعيّن رقماً جديداً من هنا. الكود والرقم محفوظين على جهازك بس، ولو ضاعوا الاتنين معاً مافي طريقة تانية لفتح الصلاحيات.</p>
     </div>
 
-    <div class="card">
+    <div class="card" id="set-card-act">
       <h3>التفعيل وفترة التجربة</h3>
       <div id="act-info"></div>
       <label class="lbl"><span>رقم واتساب صاحب التطبيق (بتوصله رسالة عند كل تفعيل: اسم المحل + الكود + تاريخ التفعيل)</span>
@@ -436,7 +525,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <p class="dim" style="line-height:1.8">الرقم ده خاص بصاحب التطبيق — رسالة التفعيل بتتبعت له تلقائياً أول ما أي محل يفعّل نسخته. بيتحفظ مع باقي الإعدادات لما تضغط «حفظ الإعدادات» تحت.</p>
     </div>
 
-    <div class="card">
+    <div class="card" id="set-card-shop">
       <h3>المحل</h3>
       <label class="lbl"><span>اسم المحل (يظهر في الإيصال)</span>
         <input id="set-shop" placeholder="مثال: بقالة النور" aria-label="اسم المحل"></label>
@@ -460,7 +549,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <button type="button" class="btn-main btn-block" id="set-save">حفظ الإعدادات</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="set-card-backup">
       <h3>النسخ الاحتياطي</h3>
       <p class="dim">بياناتك محفوظة في الجهاز ده بس. التطبيق بيعمل <b>نسخة احتياطية تلقائية آخر كل يوم (الساعة 8 مساءً) وينزّلها على جهازك من غير ما تضغط حاجة</b>، ولو الجوال كان مقفول وقتها بيعملها أول ما تفتحه تاني. وبرضه نزّل نسخة يدوياً من وقت للتاني واحفظها في مكان آمن.</p>
       <button type="button" class="btn-main btn-block mb" id="set-backup">تنزيل نسخة احتياطية (بدون صور)</button>
@@ -485,7 +574,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <p class="dim" style="margin-top:8px">إصدار التطبيق: v13</p>
     </div>
 
-    <div class="card owner-only">
+    <div class="card owner-only" id="set-card-close">
       <h3>إغلاق شهر (أرشفة الفواتير القديمة)</h3>
       <p class="dim" style="line-height:1.8">مع الوقت فواتيرك بتكتر ومساحة حفظ البيانات النصية في الجهاز محدودة. «إغلاق شهر» بيصدّر الفواتير الأقدم من 3 شهور لملفّي تنزيل (JSON فيه بياناتها كاملة + CSV بيفتح في Excel)، وبيحتفظ بمجاميعها الشهرية هنا في التطبيق (عدد فواتير البيع وصافي المبيعات والربح) عشان تقاريرك تفضل صحيحة، وبعدين — بعد ما تتأكد إن الملفات محفوظة — بيحذف الفواتير القديمة نفسها من الجهاز عشان يحرّر مساحتها. فواتير التحويلات غير المؤكدة وفواتير الزبائن اللي عليهم دين مفتوح ما بتتأرشفش وبتفضل في التطبيق. <b>صور إشعارات الفواتير المقفولة بتتمسح من الجهاز نهائياً</b> (الملف المصدَّر فيه بيانات الفواتير كاملة لكن بدون الصور).</p>
       <button type="button" class="btn-main btn-block" id="set-close-month">إغلاق شهر — أرشفة الفواتير الأقدم من 3 شهور</button>
@@ -508,7 +597,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <p id="close-month-msg" class="dim" role="status" hidden></p>
     </div>
 
-    <div class="card">
+    <div class="card" id="set-card-install">
       <h3>تثبيت التطبيق على الجوال</h3>
       <p class="dim" style="line-height:1.8">ثبّت «دفتر المبيعات» كأيقونة على شاشة الجوال وهيشتغل بدون إنترنت زي أي تطبيق. لو زر التثبيت ما ظهر، افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
       <button type="button" class="btn-main btn-block" id="set-install" hidden>تثبيت التطبيق على الجوال</button>
@@ -1061,18 +1150,189 @@ function receiptText(inv) {
 }
 
 /* ================= التنقل بين الأقسام ================= */
-var TABS = [["pos", "البيع"], ["stock", "المخزون"], ["reports", "التقارير"], ["purchases", "المشتريات"], ["settings", "الإعدادات"]];
+var TABS = [["dashboard", "لوحة التحكم"], ["pos", "البيع"], ["stock", "المخزون"], ["reports", "التقارير"], ["purchases", "المشتريات"], ["settings", "الإعدادات"]];
 TABS.forEach(function (t, i) {
   var b = document.createElement("button");
   b.type = "button"; b.textContent = t[1];
   if (!i) b.className = "on";
   b.setAttribute("aria-label", t[1]);
+  b.dataset.tab = t[0];
   b.onclick = function () {
     TABS.forEach(function (x) { $("tab-" + x[0]).hidden = x[0] !== t[0]; });
     Array.prototype.forEach.call($("tabs").children, function (x) { x.className = x === b ? "on" : ""; });
+    if (t[0] === "dashboard") renderDashboard();
+    setActiveMenu(t[0]);
   };
   $("tabs").appendChild(b);
 });
+
+
+/* ================= القائمة الجانبية (وحدات مجمّعة زي دفترة) + لوحة تحكم ================= */
+var MENU = [
+  { icon: "🏠", title: "لوحة التحكم", tab: "dashboard" },
+  { icon: "🧾", title: "المبيعات", items: [
+    { label: "بيع سريع", tab: "pos" },
+    { label: "الفواتير", tab: "reports", card: "r-card-inv" },
+    { label: "مرتجع جديد", tab: "pos", type: "return" },
+    { label: "عرض سعر جديد", tab: "pos", type: "quote" }
+  ] },
+  { icon: "👥", title: "العملاء والديون", items: [
+    { label: "كشف حساب عميل", tab: "reports", card: "r-card-stmt", owner: true },
+    { label: "الديون والتحصيل", tab: "reports", card: "r-card-debts" }
+  ] },
+  { icon: "📦", title: "المخزون", items: [
+    { label: "الأصناف", tab: "stock" },
+    { label: "إضافة صنف", tab: "stock", card: "s-card-add" },
+    { label: "إدخال سريع", tab: "stock", card: "s-card-quick" },
+    { label: "استيراد كشف أصناف", tab: "stock", card: "s-card-import" },
+    { label: "تعديل أسعار قسم كامل", tab: "stock", card: "s-card-bulk", owner: true }
+  ] },
+  { icon: "🚚", title: "المشتريات", tab: "purchases", items: [
+    { label: "تسجيل شراء آجل", tab: "purchases" },
+    { label: "ديون الموردين", tab: "purchases", card: "b-card-debts" },
+    { label: "سجل المشتريات", tab: "purchases", card: "b-card-log" }
+  ] },
+  { icon: "💰", title: "المالية", items: [
+    { label: "مصروفات اليوم", tab: "reports", card: "r-card-exp", owner: true },
+    { label: "حسابات الاستلام", tab: "settings", card: "set-card-shop", owner: true },
+    { label: "التحويلات غير المؤكدة", tab: "reports", card: "r-card-inv" }
+  ] },
+  { icon: "📊", title: "التقارير", items: [
+    { label: "تقرير اليوم", tab: "reports" },
+    { label: "الشهور المغلقة (أرشيف)", tab: "reports", card: "r-card-closed", owner: true },
+    { label: "تصدير المبيعات", tab: "reports", card: "r-card-day" }
+  ] },
+  { icon: "⚙️", title: "الإعدادات", tab: "settings", items: [
+    { label: "المحل والحسابات", tab: "settings" },
+    { label: "الرقم السري ووضع الكاشير", tab: "settings", card: "set-card-pin" },
+    { label: "النسخ الاحتياطي", tab: "settings", card: "set-card-backup" },
+    { label: "إغلاق شهر", tab: "settings", card: "set-card-close" },
+    { label: "التفعيل وفترة التجربة", tab: "settings", card: "set-card-act" },
+    { label: "تثبيت التطبيق", tab: "settings", card: "set-card-install" }
+  ] }
+];
+function openDrawer() { $("drawer").hidden = false; $("drawer-overlay").hidden = false; document.body.style.overflow = "hidden"; }
+function closeDrawer() {
+  var d = $("drawer"); if (d) d.hidden = true;
+  var o = $("drawer-overlay"); if (o) o.hidden = true;
+  document.body.style.overflow = "";
+}
+/* الانتقال لقسم + بطاقة داخله (وتغيير نوع الفاتورة للمرتجع/عرض السعر عند الحاجة) */
+function goTo(tab, card, invType) {
+  var btns = $("tabs").children;
+  for (var i = 0; i < TABS.length; i++) {
+    if (TABS[i][0] === tab) { btns[i].click(); break; }
+  }
+  closeDrawer();
+  if (invType) {
+    var pt = $("p-type");
+    if (pt && pt.value !== invType) { pt.value = invType; pt.dispatchEvent(new Event("change")); }
+  }
+  setActiveMenu(tab, card);
+  if (card) {
+    setTimeout(function () {
+      var el = document.getElementById(card);
+      if (el) {
+        el.scrollIntoView();
+        el.classList.add("flash");
+        setTimeout(function () { el.classList.remove("flash"); }, 1800);
+      }
+    }, 80);
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
+function setActiveMenu(tab, card) {
+  var box = $("drawer-menu");
+  if (!box) return;
+  var target = null, first = null;
+  Array.prototype.forEach.call(box.querySelectorAll(".m-item, .m-home"), function (el) {
+    el.classList.remove("on");
+    if (el.dataset.tab !== tab) return;
+    if (!first) first = el;
+    if (card && el.dataset.card === card) target = el;
+    if (!card && !el.dataset.card && !target) target = el;
+  });
+  target = target || first;
+  if (!target) return;
+  target.classList.add("on");
+  var items = target.parentElement;
+  if (items && items.classList && items.classList.contains("m-items")) {
+    Array.prototype.forEach.call(box.querySelectorAll(".m-items"), function (x) { x.hidden = true; });
+    Array.prototype.forEach.call(box.querySelectorAll(".m-group-head"), function (x) { x.classList.remove("open"); });
+    items.hidden = false;
+    var head = items.previousElementSibling;
+    if (head) head.classList.add("open");
+  }
+}
+function applyDrawerLock(cashier) {
+  var box = $("drawer-menu");
+  if (!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-owner]"), function (el) {
+    el.style.display = cashier ? "none" : "";
+  });
+  Array.prototype.forEach.call(box.querySelectorAll(".m-group[data-tab]"), function (el) {
+    el.style.display = (cashier && (el.dataset.tab === "purchases" || el.dataset.tab === "settings")) ? "none" : "";
+  });
+}
+function buildDrawer() {
+  var box = $("drawer-menu");
+  if (!box) return;
+  MENU.forEach(function (g) {
+    if (g.items) {
+      var grp = document.createElement("div");
+      grp.className = "m-group";
+      if (g.tab) grp.dataset.tab = g.tab;
+      var head = document.createElement("button");
+      head.type = "button"; head.className = "m-group-head";
+      head.innerHTML = '<span class="m-ico">' + g.icon + '</span><span class="m-title">' + g.title + '</span><span class="m-chev">▾</span>';
+      var items = document.createElement("div");
+      items.className = "m-items"; items.hidden = true;
+      g.items.forEach(function (it) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "m-item"; b.textContent = it.label;
+        b.dataset.tab = it.tab;
+        if (it.card) b.dataset.card = it.card;
+        if (it.owner) b.dataset.owner = "1";
+        b.onclick = function () { goTo(it.tab, it.card, it.type); };
+        items.appendChild(b);
+      });
+      head.onclick = function () {
+        var open = items.hidden;
+        Array.prototype.forEach.call(box.querySelectorAll(".m-items"), function (x) { x.hidden = true; });
+        Array.prototype.forEach.call(box.querySelectorAll(".m-group-head"), function (x) { x.classList.remove("open"); });
+        items.hidden = !open;
+        head.classList.toggle("open", open);
+      };
+      grp.appendChild(head);
+      grp.appendChild(items);
+      box.appendChild(grp);
+    } else {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "m-home";
+      b.dataset.tab = g.tab;
+      b.innerHTML = '<span class="m-ico">' + g.icon + '</span><span class="m-title">' + g.title + '</span>';
+      b.onclick = function () { goTo(g.tab); };
+      box.appendChild(b);
+    }
+  });
+}
+buildDrawer();
+setActiveMenu("dashboard");
+$("menu-btn").onclick = openDrawer;
+$("dash-btn").onclick = function () { goTo("dashboard"); };
+$("drawer-close").onclick = closeDrawer;
+$("drawer-overlay").onclick = closeDrawer;
+/* أزرار لوحة التحكم */
+$("dash-new-sale").onclick = function () { goTo("pos"); };
+$("dash-act-sale").onclick = function () { goTo("pos"); };
+$("dash-act-item").onclick = function () { goTo("stock", "s-card-add"); };
+$("dash-act-report").onclick = function () { goTo("reports", "r-card-day"); };
+$("dash-act-backup").onclick = function () { goTo("settings", "set-card-backup"); };
+$("dash-stat-sales").onclick = function () { goTo("reports", "r-card-day"); };
+$("dash-stat-profit").onclick = function () { goTo("reports", "r-card-day"); };
+$("dash-stat-debts").onclick = function () { goTo("reports", "r-card-debts"); };
+$("dash-stat-low").onclick = function () { lowOnly = true; renderStockList(); goTo("stock", "s-card-list"); };
 
 /* خانات الأرقام: قبول الأرقام العربية وتحويلها أثناء الكتابة */
 Array.prototype.forEach.call(document.querySelectorAll("input.num"), function (el) {
@@ -2593,8 +2853,10 @@ function applyLockBar() {
     : (c ? "وضع الكاشير: بيع وطباعة إيصالات فقط" : "صلاحيات صاحب المحل مفتوحة");
   $("lock-btn").textContent = c ? "فتح صلاحيات صاحب المحل" : "قفل بوضع الكاشير";
   var btns = $("tabs").children;
-  if (btns[3]) btns[3].style.display = c ? "none" : "";
-  if (btns[4]) btns[4].style.display = c ? "none" : "";
+  Array.prototype.forEach.call(btns, function (b) {
+    if (b.dataset.tab === "purchases" || b.dataset.tab === "settings") b.style.display = c ? "none" : "";
+  });
+  applyDrawerLock(c);
   var oldRow = $("set-pin-old-row");
   if (oldRow) oldRow.hidden = !S.settings.ownerPin;
   if (c && (!$("tab-purchases").hidden || !$("tab-settings").hidden)) btns[0].click();
@@ -2733,6 +2995,74 @@ var pendingRestoreImages = 0;
 function setSettingsMsg(msg) { var n = $("set-msg"); n.textContent = msg; n.hidden = !msg; }
 
 /* ================= العرض الكلي ================= */
+
+/* ================= لوحة التحكم ================= */
+function renderDashboard() {
+  var dash = $("tab-dashboard");
+  if (!dash) return;
+  var shop = S.settings.shopName || "";
+  var appShop = $("app-shop"); if (appShop) appShop.textContent = shop;
+  var drShop = $("drawer-shop"); if (drShop) drShop.textContent = shop;
+  var dd = $("dash-date");
+  if (dd) dd.textContent = new Date().toLocaleDateString("ar-SD", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  var today = todayKey();
+  var day = dayInvoices(today);
+  var st = computeStats(day);
+  var salesCount = day.filter(function (i) { return !i.voided && i.type === "sale"; }).length;
+  $("d-sales").textContent = money(st.netSales);
+  $("d-sales-sub").textContent = salesCount + " فاتورة بيع";
+  $("d-profit").textContent = money(st.netProfit);
+  $("d-profit-sub").textContent = "صافي الربح بعد المرتجعات";
+  var debtTotal = round2(S.debts.reduce(function (a, d) { return a + d.remaining; }, 0));
+  $("d-debts").textContent = money(debtTotal);
+  $("d-debts-sub").textContent = S.debts.length ? S.debts.length + " عميل عليه دين" : "لا توجد ديون مستحقة";
+  var limit = S.settings.lowStockLimit || 3;
+  var low = S.products.filter(function (p) { return p.stock <= limit; }).sort(function (a, b) { return a.stock - b.stock; });
+  $("d-low").textContent = low.length + " صنف";
+  $("d-low-sub").textContent = low.length ? "كمية " + fmtQty(limit) + " أو أقل" : "المخزون تمام";
+  var unc = $("dash-unconfirmed");
+  if (st.unconfirmed > 0) {
+    unc.hidden = false;
+    unc.innerHTML = "⚠️ تحويلات غير مؤكدة: <b>" + money(st.unconfirmed) + "</b> — طابق الإيداع مع حسابك قبل التأكيد. اضغط هنا للمراجعة.";
+    unc.onclick = function () { goTo("reports", "r-card-inv"); };
+  } else { unc.hidden = true; unc.onclick = null; }
+  var ec = expiryCounts();
+  var ex = $("dash-expiry");
+  if (ec.expired || ec.soon) {
+    ex.hidden = false;
+    ex.innerHTML = "⏰ تنبيه صلاحية: " +
+      (ec.expired ? "<b>" + ec.expired + " صنف منتهي الصلاحية</b>" : "") +
+      (ec.expired && ec.soon ? "، و" : "") +
+      (ec.soon ? "<b>" + ec.soon + " صنف ينتهي خلال 30 يوم</b>" : "") +
+      " — اضغط هنا للمراجعة.";
+    ex.onclick = function () { goTo("stock", "s-card-list"); };
+  } else { ex.hidden = true; ex.onclick = null; }
+  var typeLabel = { sale: "بيع", "return": "مرتجع", quote: "عرض سعر", payment: "تحصيل" };
+  var invBox = $("d-invoices");
+  invBox.innerHTML = day.length ? day.slice(0, 8).map(function (i) {
+    var t = "";
+    try { t = new Date(i.createdAt).toLocaleTimeString("ar-SD", { hour: "2-digit", minute: "2-digit" }); } catch (e) { t = ""; }
+    return '<div class="line"><span><b>#' + i.id + "</b> — " + (typeLabel[i.type] || i.type) +
+      (i.customer ? " — " + esc(i.customer) : "") +
+      '<br><span class="dim">' + t + (i.voided ? " — ملغاة" : "") + "</span></span>" +
+      '<span class="acts"><b>' + money(i.total) + '</b><button type="button" class="btn-ghost" data-dinv="' + i.id + '">عرض</button></span></div>';
+  }).join("") : '<p class="dim">لا توجد فواتير اليوم بعد — ابدأ أول بيع من «بيع جديد».</p>';
+  Array.prototype.forEach.call(invBox.querySelectorAll("[data-dinv]"), function (b) {
+    b.onclick = function () { openReceipt(+b.getAttribute("data-dinv")); };
+  });
+  var lowCard = $("dash-low-card");
+  lowCard.hidden = !low.length;
+  if (low.length) {
+    $("d-low-list").innerHTML = low.slice(0, 5).map(function (p) {
+      return '<div class="line" data-dlow="1"><span>' + esc(p.name) + '<br><span class="dim">' + esc(sectionOf(p)) + "</span></span><b>" + fmtQty(p.stock) + " " + esc(p.unit) + "</b></div>";
+    }).join("");
+    Array.prototype.forEach.call($("d-low-list").querySelectorAll("[data-dlow]"), function (row) {
+      row.style.cursor = "pointer";
+      row.onclick = function () { lowOnly = true; renderStockList(); goTo("stock", "s-card-list"); };
+    });
+  }
+}
+
 function renderAll() {
   fillSectionSelect($("p-section"), "كل الأقسام", true);
   fillSectionSelect($("s-section"), "كل الأقسام", true);
@@ -2760,6 +3090,7 @@ function renderAll() {
   renderStockList();
   renderReports();
   renderPurchases();
+  renderDashboard();
 }
 
 /* ================= ربط الأحداث والتهيئة ================= */
