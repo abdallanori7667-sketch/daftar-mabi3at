@@ -398,9 +398,32 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       </div>
     </div>
 
+    <div class="card owner-only" id="s-card-photo">
+      <h3>إضافة البضاعة من صورة</h3>
+      <p class="dim" style="line-height:1.8">اعمل جرد المحل واكتب الأصناف والكميات بخط إيدك على ورقة (والسعر لو عايز)، صوّر الورقة، وحتظهر لك قائمة تراجعها وتصححها قبل ما تتضاف للمخزون. القراءة بتحتاج إنترنت، وخط اليد ممكن يغلط — عشان كده مفيش حاجة بتتضاف إلا بعد مراجعتك وضغط «إضافة للمخزون».</p>
+      <label class="lbl"><span>القسم الافتراضي (لما تصنيف الصورة مش معروف)</span>
+        <select id="ph-section" aria-label="القسم الافتراضي لأصناف الصورة"></select></label>
+      <button type="button" class="btn-main btn-block" id="ph-btn">📷 إضافة من صورة</button>
+      <input type="file" id="ph-file" accept="image/*" capture="environment" hidden aria-label="صورة قائمة الجرد">
+      <p id="ph-msg" class="dim" role="status" hidden></p>
+      <div id="ph-rows" style="margin-top:8px"></div>
+      <div id="ph-actions" hidden>
+        <label class="lbl"><span>الكمية المكتوبة معناها شنو؟</span>
+          <select id="ph-mode" aria-label="طريقة اعتماد الكمية">
+            <option value="add">كمية جديدة تتضاف على الموجود</option>
+            <option value="set">جرد: دي الكمية الموجودة فعلاً (تستبدل القديمة)</option>
+          </select></label>
+        <div class="row2">
+          <button type="button" class="btn-ghost" id="ph-add-row">+ سطر فاضي</button>
+          <button type="button" class="btn-ghost" id="ph-cancel">إلغاء القائمة</button>
+        </div>
+        <button type="button" class="btn-main btn-block" id="ph-apply" style="margin-top:8px">إضافة للمخزون</button>
+      </div>
+    </div>
+
     <div class="card" id="s-card-list">
       <h3 id="s-count">الأصناف</h3>
-      <input id="s-q" class="mb" placeholder="ابحث بالاسم أو الكود" aria-label="ابحث في المخزون بالاسم أو الكود">
+      <input id="s-q" class="mb" placeholder="ابحث بالاسم أو الكود أو رقم القطعة" aria-label="ابحث في المخزون بالاسم أو الكود أو رقم القطعة">
       <select id="s-section" class="mb" aria-label="تصفية المخزون حسب القسم"></select>
       <p id="s-low-alert" class="warn" role="status" hidden></p>
       <p id="s-expiry-alert" class="warn" role="status" hidden></p>
@@ -929,7 +952,7 @@ var OLD_KEY = "daftar_full_state_v5"; // مفتاح النسخة القديمة 
 var CHANNELS = ["بنكك", "برافو", "أوكاش", "فوري", "ماي كاشي", "ساهل", "بنك آخر"];
 var GENERAL_SECTION = "عام"; /* فئة الأصناف القديمة اللي كانت «قطع غيار سيارات» أو بدون فئة: تظهر في القوائم والفلاتر والتقارير بس ما بتتعرض كخيار عند إضافة صنف جديد */
 var PHARMACY_SECTION = "صيدلية";
-var SECTIONS = ["بقالة", "سباكة", "جوالات وإكسسوارات", "صيدلية", "ورشة", "أخرى"];
+var SECTIONS = ["بقالة", "سباكة", "قطع غيار", "جوالات وإكسسوارات", "صيدلية", "ورشة", "أخرى"];
 /* أنواع المحلات (F5): بتتسجل في الإعدادات (S.settings.shopType) — القيمة الفاضية = «عام» = مفيش حقول إضافية */
 var SHOP_TYPES = ["عام", "بقالة", "سباكة", "جوالات وإكسسوارات", "صيدلية", "ورشة"];
 var TYPE_LABELS = { sale: "فاتورة بيع", return: "مرتجع", quote: "عرض سعر", payment: "تحصيل دين" };
@@ -1017,6 +1040,7 @@ function normalizeState(d) {
   var s = emptyState();
   s.products = (d.products || []).map(function (p) {
     return { id: p.id, name: p.name || "", sku: p.sku || "",
+      partNumber: p.partNumber || "", carBrand: p.carBrand || "", carModel: p.carModel || "",
       category: (!p.category || p.category === "قطع غيار سيارات") ? GENERAL_SECTION : p.category,
       expiryDate: p.expiryDate || "",
       price: round2(p.price), costPrice: round2(p.costPrice), stock: round2(p.stock),
@@ -1351,7 +1375,7 @@ function defaultSection() {
 /* ظبط خانات القسم الافتراضية على مجال المحل (إضافة/إدخال سريع/استيراد/أسعار) */
 function applyShopTypeDefaults() {
   var sec = defaultSection();
-  ["f-cat", "q-section", "i-section", "bp-section"].forEach(function (id) {
+  ["f-cat", "q-section", "i-section", "bp-section", "ph-section"].forEach(function (id) {
     var sel = $(id);
     if (!sel) return;
     for (var i = 0; i < sel.options.length; i++) {
@@ -1364,6 +1388,17 @@ function sectionOptions() {
   var extra = [];
   S.products.forEach(function (p) { var s = sectionOf(p); if (SECTIONS.indexOf(s) < 0 && extra.indexOf(s) < 0) extra.push(s); });
   return SECTIONS.concat(extra);
+}
+/* تفاصيل قطع الغيار الإضافية (من استخراج الصورة): عرض وبحث بس، وكلها اختيارية */
+function productMetaText(p) {
+  var bits = [];
+  if (p.partNumber) bits.push("رقم القطعة " + p.partNumber);
+  var car = [p.carBrand, p.carModel].filter(Boolean).join(" ");
+  if (car) bits.push(car);
+  return bits.join(" | ");
+}
+function productSearchText(p) {
+  return [p.name, p.sku, p.category, p.partNumber, p.carBrand, p.carModel].join(" ").toLowerCase();
 }
 function dayKey(ts) {
   var d = new Date(ts);
@@ -1480,6 +1515,7 @@ var MENU = [
   { icon: "📦", title: "المخزون", items: [
     { label: "الأصناف", tab: "stock" },
     { label: "إضافة صنف", tab: "stock", card: "s-card-add" },
+    { label: "إضافة البضاعة من صورة", tab: "stock", card: "s-card-photo", owner: true },
     { label: "إدخال سريع", tab: "stock", card: "s-card-quick" },
     { label: "استيراد كشف أصناف", tab: "stock", card: "s-card-import" },
     { label: "تعديل أسعار قسم كامل", tab: "stock", card: "s-card-bulk", owner: true }
@@ -1724,7 +1760,7 @@ function renderPosList() {
   var sec = $("p-section").value;
   var list = S.products.filter(function (p) {
     return (!sec || sectionOf(p) === sec) &&
-      [p.name, p.sku, p.category].join(" ").toLowerCase().indexOf(q) >= 0;
+      productSearchText(p).indexOf(q) >= 0;
   });
   $("p-list").innerHTML = list.length ? list.map(function (p) {
     var acts = '<button type="button" class="btn-ghost" data-add="' + p.id + '" aria-label="إضافة ' + esc(p.name) + ' للسلة">إضافة ' + esc(p.unit) + '</button>';
@@ -1736,8 +1772,9 @@ function renderPosList() {
     var expTag = !exp ? "" : exp.kind === "expired" ? ' <span class="err">— ' + esc(exp.txt) + "</span>"
       : exp.kind === "soon" ? ' <span class="warn">— ' + esc(exp.txt) + "</span>"
       : ' <span class="dim">— ' + esc(exp.txt) + "</span>";
+    var metaTxt = productMetaText(p);
     return '<div class="line"><span>' + esc(p.name) + expTag +
-      '<br><span class="dim">' + money(p.price) + " / " + esc(p.unit) + " | متاح " + fmtQty(p.stock) + " " + esc(p.unit) + " | " + esc(sectionOf(p)) + "</span></span>" +
+      '<br><span class="dim">' + money(p.price) + " / " + esc(p.unit) + " | متاح " + fmtQty(p.stock) + " " + esc(p.unit) + " | " + esc(sectionOf(p)) + (metaTxt ? " | " + esc(metaTxt) : "") + "</span></span>" +
       '<span class="acts">' + acts + "</span></div>";
   }).join("") : '<p class="dim">لا توجد أصناف. أضفها من «المخزون».</p>';
   Array.prototype.forEach.call($("p-list").querySelectorAll("[data-add]"), function (b) {
@@ -2156,7 +2193,7 @@ function renderStockList() {
   var list = S.products.filter(function (p) {
     return (!sec || sectionOf(p) === sec) &&
       (!lowOnly || p.stock <= limit) &&
-      (!q || (p.name + " " + (p.sku || "")).toLowerCase().indexOf(q) >= 0);
+      (!q || productSearchText(p).indexOf(q) >= 0);
   });
   $("s-count").textContent = "الأصناف (" + list.length + ")";
   $("s-list").innerHTML = list.length ? list.map(function (p) {
@@ -2178,9 +2215,10 @@ function renderStockList() {
     var costTxt = isCashier() ? "" : " | تكلفة " + money(p.costPrice);
     var wsTxt = p.priceWholesale > 0 ? " | جملة " + money(p.priceWholesale) : "";
     var packTxt = p.packName && p.packQty > 0 ? " | " + esc(p.packName) + " (" + fmtQty(p.packQty) + " " + esc(p.unit) + ") " + money(packPriceOf(p)) : "";
+    var metaTxt = productMetaText(p);
     return '<div class="line"><span><b>' + esc(p.name) + "</b>" + lowTag + expTag +
       '<br><span class="dim">بيع ' + money(p.price) + " / " + esc(p.unit) + wsTxt + costTxt + " | متاح " + fmtQty(p.stock) + " " + esc(p.unit) +
-      " | " + esc(sectionOf(p)) + (p.sku ? " | كود " + esc(p.sku) : "") + packTxt + '</span></span>' +
+      " | " + esc(sectionOf(p)) + (p.sku ? " | كود " + esc(p.sku) : "") + (metaTxt ? " | " + esc(metaTxt) : "") + packTxt + '</span></span>' +
       '<span class="acts">' + acts + "</span></div>";
   }).join("") : '<p class="dim">' + (S.products.length ? "لا توجد أصناف مطابقة للبحث أو الفلتر." : "لا توجد أصناف بعد.") + "</p>";
   Array.prototype.forEach.call($("s-list").querySelectorAll("[data-edit]"), function (b) {
@@ -2368,40 +2406,310 @@ function loadScript(src, timeoutMs) {
     document.head.appendChild(s);
   });
 }
-/* قراءة صورة الكشف (OCR): Tesseract.js مكتبة ضخمة (المحمّل وحده ~67KB
-   والمحرك + بيانات اللغة عدة ميغابايتات تُنزَّل وقت التشغيل) فلا يمكن
-   تضمينها في الملف الواحد. بتبقى تحميلاً كسولاً من CDN بس عند استخدام
-   الميزة فعلاً — ولا تُحمَّل أبداً عند فتح الصفحة. بدون إنترنت: رسالة
-   واضحة فوراً + البديل اليدوي (كتابة/لصق الكشف في الخانة فوق) موجود أصلاً. */
+/* محرك قراءة الصورة المشترك (كشف مطبوع + قائمة جرد): Tesseract.js من CDN،
+   تحميل كسول عند الاستخدام فقط، بدون أي مفتاح API. بيرجع Promise بالنص. */
+function runTesseract(file) {
+  return new Promise(function (resolve, reject) {
+    if (navigator.onLine === false) { reject(new Error("offline")); return; }
+    var settled = false;
+    var watchdog = setTimeout(function () {
+      if (settled) return; settled = true; reject(new Error("timeout"));
+    }, 120000);
+    var ok = function (text) { if (settled) return; settled = true; clearTimeout(watchdog); resolve(text); };
+    var fail = function (e) { if (settled) return; settled = true; clearTimeout(watchdog); reject(e || new Error("ocr")); };
+    var run = function () {
+      Tesseract.createWorker("ara+eng").then(function (w) {
+        w.recognize(file).then(function (r) { w.terminate(); ok(r.data.text || ""); })
+          .catch(function (e) { w.terminate(); fail(e); });
+      }).catch(fail);
+    };
+    if (window.Tesseract) run();
+    else loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").then(run).catch(fail);
+  });
+}
 function ocrPhoto(file) {
   setImportMsg("جارٍ قراءة الصورة… ممكن تاخد دقيقة");
-  var settled = false;
-  var watchdog = null;
-  var clearWatch = function () { if (watchdog) { clearTimeout(watchdog); watchdog = null; } };
-  var done = function (rows) {
-    if (settled) return; settled = true; clearWatch();
+  runTesseract(file).then(function (text) {
+    var rows = parseListText(text);
     if (rows.length) { importRows = rows; drawImportRows(); setImportMsg("قرأت " + rows.length + " صنف من الصورة — راجع كل رقم قبل الاعتماد"); }
     else setImportMsg("ما لقيت أسطر واضحة في الصورة (الاسم ثم الكمية ثم السعر). جرّب صورة أقرب أو الصق الكشف كنص");
-  };
-  var fail = function () {
-    if (settled) return; settled = true; clearWatch();
+  }).catch(function () {
     setImportMsg("الميزة دي محتاجة إنترنت — تعذرت قراءة الصورة. البديل بدون نت: اكتب الكشف أو الصقه في الخانة فوق، وبعدين اضغط «قراءة النص»");
-  };
-  /* لو الجهاز أوفلاين أصلاً: لا تحاول التحميل ولا تسيب رسالة «جارٍ…» معلّقة */
-  if (navigator.onLine === false) { fail(); return; }
-  /* حارس 120 ثانية: تنزيل المحرك/بيانات اللغة على نت بطيء ممكن يعلّق،
-     فبعدها بنعرض رسالة الفشل بدل ما تفضل الشاشة على «جارٍ…» للأبد */
-  watchdog = setTimeout(fail, 120000);
-  var run = function () {
-    Tesseract.createWorker("ara+eng").then(function (w) {
-      w.recognize(file).then(function (r) {
-        w.terminate();
-        done(parseListText(r.data.text));
-      }).catch(function () { w.terminate(); fail(); });
-    }).catch(fail);
-  };
-  if (window.Tesseract) run();
-  else loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").then(run).catch(fail);
+  });
+}
+
+/* ---- إضافة البضاعة من صورة (جرد مكتوب بخط اليد) ----
+   خط اليد العربي محتاج نموذج رؤية (Gemini) مش OCR مطبوعات. عشان مفيش
+   مفتاح API يقعد في ملف العميل، الاستخراج بيروح لنقطة Apps Script وسيطة
+   (زي مستقبل العداد والنسخ الاحتياطي) وهي اللي تكلم Gemini بمفتاح محفوظ
+   عندها. لما النقطة تجهز يتحط رابطها هنا بس. طول ما هي فاضية بنستخدم
+   Tesseract كاحتياطي (بيقرأ المطبوع، وخط اليد ضعيف عنده) مع تنبيه صريح. */
+var PHOTO_EXTRACT_ENDPOINT = "https://script.google.com/macros/s/AKfycbzXiNBhx_2On5oITl_G_2ztWcDYgk5N3mu2zVlYI0GPE0QdxSQ0oGWUBYcEmR8r_qk4Qg/exec";
+var photoRows = null;
+function setPhotoMsg(msg) { var n = $("ph-msg"); n.textContent = msg; n.hidden = !msg; }
+function cleanPhotoName(name) {
+  return String(name || "").replace(/[|•·]/g, " ").replace(/\s+/g, " ")
+    .replace(/^[-–—:،,.;]+|[-–—:،,.;]+$/g, "").trim();
+}
+/* تحليل نص قائمة جرد: «الاسم الكمية [السعر]» أو «الكمية الاسم» أو اسم بس.
+   العناوين والمجاميع بتتساب، والأرقام اللي في الاسم (سكر 1كجم) بتفضل فيه. */
+function parsePhotoText(text) {
+  var rows = [];
+  var skip = /(المجموع|الإجمالي|الاجمالي|المبلغ الكلي|فاتورة|كشف حساب|قائمة الجرد|الجرد|التاريخ|المورد|اسم المحل|الصفحة|التوقيع|البيان|الصنف\s+الكمية)/;
+  toLatinDigits(text).split("\n").forEach(function (raw) {
+    var line = raw.replace(/[|]/g, " ").replace(/\s+/g, " ").trim()
+      .replace(/^\d+\s*[-.)]\s*/, "").replace(/^[•\-*]\s*/, "");
+    if (!line || !/[A-Za-z\u0600-\u06FF]/.test(line)) return;
+    if (skip.test(line) && !/\d+\s+\d+/.test(line)) return;
+    var m, name, qty = "", price = "", cost = "";
+    /* الاسم الكمية × السعر [= الإجمالي] */
+    m = line.match(/^(.+?)\s+([\d.,]+)\s*[x×*]\s*([\d.,]+)(?:\s*=\s*[\d.,]+)?\s*$/i);
+    if (!m) m = line.match(/^([\d.,]+)\s*[x×*]\s*([\d.,]+)\s+(.+)$/i) &&
+      [null, RegExp.$3, RegExp.$1, RegExp.$2];
+    if (m) { name = m[1]; qty = m[2]; price = m[3]; }
+    if (!name) {
+      /* الاسم ثم رقم أو اتنين أو تلاتة (كمية، سعر، [إجمالي/تكلفة]) */
+      m = line.match(/^(.+?)\s+([\d.,]+)(?:\s+(?:حبة|قطعة|كرتونة|علبة|دستة|شدة))?(?:\s+([\d.,]+))?(?:\s+([\d.,]+))?\s*(?:جنيه|ج\.س|ريال|SDG)?$/i);
+      if (m && /[A-Za-z\u0600-\u06FF]/.test(m[1])) {
+        name = m[1]; qty = m[2]; price = m[3] || "";
+        if (m[4]) {
+          var q = parseNum(qty), p = parseNum(price), t = parseNum(m[4]);
+          if (!(q && p && Math.abs(q * p - t) <= Math.max(1, t * 0.02))) cost = m[4];
+        }
+      }
+    }
+    if (!name) {
+      /* الكمية [السعر] ثم الاسم — ترتيب أعمدة معكوس من قراءة الصورة */
+      m = line.match(/^([\d.,]+)(?:\s+([\d.,]+))?\s+(.+)$/);
+      if (m && /[A-Za-z\u0600-\u06FF]/.test(m[3])) { qty = m[1]; price = m[2] || ""; name = m[3]; }
+    }
+    if (!name) name = line; /* اسم بس — الكمية تتكتب في المعاينة */
+    name = cleanPhotoName(name).replace(/^(حبة|قطعة|كرتونة|علبة|دستة|شدة)\s+/, "");
+    if (!name || skip.test(name)) return;
+    rows.push({ name: name, stock: String(qty).replace(/,/g, ""),
+      price: String(price).replace(/,/g, ""), costPrice: String(cost).replace(/,/g, ""),
+      partNumber: "", carBrand: "", carModel: "", category: "" });
+  });
+  return rows;
+}
+function normalizePhotoItems(data) {
+  if (!data) return [];
+  if (typeof data === "string") {
+    try { data = JSON.parse(data); } catch (e) { return parsePhotoText(data); }
+  }
+  if (data.text && !data.items) return parsePhotoText(data.text);
+  var items = Array.isArray(data) ? data : (data.items || []);
+  return items.map(function (it) {
+    if (!it) return null;
+    var name = cleanPhotoName(it.name || it.item || it.title || "");
+    if (!name) return null;
+    var qty = it.qty != null ? it.qty : (it.quantity != null ? it.quantity : it.stock);
+    var price = it.price != null ? it.price : it.salePrice;
+    var cost = it.costPrice != null ? it.costPrice : it.cost;
+    return { name: name, stock: qty == null ? "" : String(qty),
+      price: price == null ? "" : String(price), costPrice: cost == null ? "" : String(cost),
+      partNumber: String(it.partNumber || it.part_number || "").trim(),
+      carBrand: String(it.carBrand || it.car_brand || "").trim(),
+      carModel: String(it.carModel || it.car_model || "").trim(),
+      category: String(it.category || "").trim() };
+  }).filter(Boolean);
+}
+/* تصغير الصورة قبل الإرسال/القراءة: أسرع وأخف على النت، وبيشيل بيانات الموقع */
+function shrinkPhoto(file) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        if (scale >= 1 && file.size < 1500000) { URL.revokeObjectURL(url); resolve(file); return; }
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { resolve(b || file); }, "image/jpeg", 0.85);
+      } catch (e) { URL.revokeObjectURL(url); resolve(file); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+function blobToBase64(blob) {
+  return new Promise(function (resolve, reject) {
+    var r = new FileReader();
+    r.onload = function () { resolve(String(r.result).split(",")[1] || ""); };
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+/* نقطة الاستخراج الوحيدة — تبديل المحرك بيحصل هنا بس */
+function extractPhotoItems(file) {
+  return shrinkPhoto(file).then(function (img) {
+    if (!PHOTO_EXTRACT_ENDPOINT) {
+      return runTesseract(img).then(function (text) {
+        return { rows: parsePhotoText(text), engine: "tesseract" };
+      });
+    }
+    if (navigator.onLine === false) throw new Error("offline");
+    return blobToBase64(img).then(function (b64) {
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 90000) : null;
+      return fetch(PHOTO_EXTRACT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ image: b64, mimeType: "image/jpeg", shopType: S.settings.shopType || "" }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error("extract " + res.status);
+        return res.text();
+      }).then(function (txt) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) { /* نص عادي */ }
+        if (data && data.error) throw new Error(data.error);
+        return { rows: normalizePhotoItems(data || txt), engine: "vision" };
+      });
+    });
+  });
+}
+/* تصنيف استخراج الصورة ← قسم الدفتر؛ «أخرى» أو الفاضي ياخد افتراضي المحل */
+function photoSectionForCategory(category, fallback) {
+  var map = { "سوبرماركت": "بقالة", "سباكة": "سباكة", "قطع غيار": "قطع غيار" };
+  return map[String(category || "").trim()] || fallback || defaultSection();
+}
+function photoExisting(name) {
+  var key = cleanPhotoName(name);
+  return S.products.find(function (p) { return cleanPhotoName(p.name) === key; });
+}
+function drawPhotoRows() {
+  var has = !!(photoRows && photoRows.length);
+  $("ph-actions").hidden = !has;
+  if (!photoRows) { $("ph-rows").innerHTML = ""; return; }
+  var sections = sectionOptions();
+  $("ph-rows").innerHTML =
+    '<div class="dim" style="display:grid;grid-template-columns:44px 1fr 1fr 1fr 44px;gap:6px;margin-bottom:4px;font-size:13px">' +
+    '<span></span><span>الكمية</span><span>سعر البيع</span><span>التكلفة</span><span></span></div>' +
+    photoRows.map(function (r, i) {
+      var ex = photoExisting(r.name);
+      var rowSection = sections.indexOf(r.section) >= 0 ? r.section : photoSectionForCategory(r.category, $("ph-section").value || defaultSection());
+      var hasDetails = !!(r.partNumber || r.carBrand || r.carModel || r.showDetails);
+      var sectionOpts = sections.map(function (sec) {
+        return '<option value="' + esc(sec) + '"' + (sec === rowSection ? " selected" : "") + '>' + esc(sec) + '</option>';
+      }).join("");
+      var details = hasDetails ?
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px">' +
+        '<label class="lbl" style="margin:0"><span>رقم القطعة</span><input value="' + esc(r.partNumber || "") + '" data-ph="' + i + ':partNumber" aria-label="رقم القطعة"></label>' +
+        '<label class="lbl" style="margin:0"><span>الماركة</span><input value="' + esc(r.carBrand || "") + '" data-ph="' + i + ':carBrand" aria-label="ماركة السيارة"></label>' +
+        '<label class="lbl" style="margin:0"><span>الموديل</span><input value="' + esc(r.carModel || "") + '" data-ph="' + i + ':carModel" aria-label="موديل السيارة"></label></div>'
+        : '<button type="button" class="btn-ghost" data-ph-details="' + i + '" style="margin-top:6px">+ تفاصيل</button>';
+      return '<div style="border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px">' +
+        '<input value="' + esc(r.name) + '" data-ph="' + i + ':name" aria-label="اسم الصنف ' + (i + 1) + '" style="width:100%;font-size:17px;margin-bottom:4px">' +
+        (ex ? '<p class="dim" style="margin:0 0 6px">موجود في المخزون — كميته الحالية ' + esc(String(ex.stock)) + ' وقسمه «' + esc(sectionOf(ex)) + '» (مش هيتغير)</p>'
+            : '<p class="dim" style="margin:0 0 6px">صنف جديد</p>') +
+        '<div style="display:grid;grid-template-columns:44px 1fr 1fr 1fr 44px;gap:6px;align-items:center">' +
+        '<button type="button" class="btn-ghost" data-ph-step="' + i + ':-1" aria-label="نقّص الكمية">−</button>' +
+        '<input class="num" inputmode="decimal" value="' + esc(r.stock) + '" placeholder="الكمية" data-ph="' + i + ':stock" aria-label="الكمية">' +
+        '<input class="num" inputmode="decimal" value="' + esc(r.price) + '" placeholder="اختياري" data-ph="' + i + ':price" aria-label="سعر البيع">' +
+        '<input class="num" inputmode="decimal" value="' + esc(r.costPrice) + '" placeholder="اختياري" data-ph="' + i + ':costPrice" aria-label="سعر التكلفة">' +
+        '<button type="button" class="btn-ghost" data-ph-del="' + i + '" aria-label="حذف السطر">✕</button></div>' +
+        '<label class="lbl" style="margin:6px 0 0"><span>القسم</span><select data-ph="' + i + ':section" aria-label="قسم الصنف">' + sectionOpts + '</select></label>' +
+        details +
+        '<button type="button" class="btn-ghost" data-ph-step="' + i + ':1" aria-label="زوّد الكمية" style="margin-top:6px">+1 كمية</button></div>';
+    }).join("");
+  Array.prototype.forEach.call($("ph-rows").querySelectorAll("[data-ph]"), function (inp) {
+    var update = function () {
+      var parts = inp.getAttribute("data-ph").split(":");
+      var textFields = { name: 1, partNumber: 1, carBrand: 1, carModel: 1, section: 1 };
+      photoRows[+parts[0]][parts[1]] = textFields[parts[1]] ? inp.value : toLatinDigits(inp.value);
+    };
+    inp.oninput = update;
+    inp.onchange = update;
+  });
+  Array.prototype.forEach.call($("ph-rows").querySelectorAll("[data-ph-details]"), function (b) {
+    b.onclick = function () { photoRows[+b.getAttribute("data-ph-details")].showDetails = true; drawPhotoRows(); };
+  });
+  Array.prototype.forEach.call($("ph-rows").querySelectorAll("[data-ph-del]"), function (b) {
+    b.onclick = function () { photoRows.splice(+b.getAttribute("data-ph-del"), 1); drawPhotoRows(); };
+  });
+  Array.prototype.forEach.call($("ph-rows").querySelectorAll("[data-ph-step]"), function (b) {
+    b.onclick = function () {
+      var parts = b.getAttribute("data-ph-step").split(":");
+      var r = photoRows[+parts[0]];
+      r.stock = String(Math.max(0, round2(parseNum(r.stock) + (+parts[1]))));
+      drawPhotoRows();
+    };
+  });
+}
+function applyPhotoRows() {
+  if (!photoRows || !photoRows.length) return;
+  var fallbackSection = $("ph-section").value || defaultSection();
+  var mode = $("ph-mode").value === "set" ? "set" : "add";
+  var added = 0, updated = 0, skipped = 0;
+  photoRows.forEach(function (r) {
+    var name = cleanPhotoName(r.name);
+    var qty = round2(parseNum(r.stock));
+    if (!name || !(qty > 0)) { skipped++; return; }
+    var price = round2(parseNum(r.price)), cost = round2(parseNum(r.costPrice));
+    var partNumber = String(r.partNumber || "").trim();
+    var carBrand = String(r.carBrand || "").trim();
+    var carModel = String(r.carModel || "").trim();
+    var section = sectionOptions().indexOf(r.section) >= 0 ? r.section
+      : photoSectionForCategory(r.category, fallbackSection);
+    var found = photoExisting(name);
+    if (found) {
+      found.stock = mode === "set" ? qty : round2(found.stock + qty);
+      if (price > 0) found.price = price;
+      if (cost > 0) found.costPrice = cost;
+      if (partNumber) found.partNumber = partNumber;
+      if (carBrand) found.carBrand = carBrand;
+      if (carModel) found.carModel = carModel;
+      updated++;
+    } else {
+      S.products.push({ id: uid(), name: name, sku: "", category: section, expiryDate: "",
+        partNumber: partNumber, carBrand: carBrand, carModel: carModel,
+        price: price, costPrice: cost, stock: qty, priceWholesale: 0, unit: "حبة",
+        packName: "", packQty: 0, packPrice: 0 });
+      added++;
+    }
+  });
+  if (!added && !updated) {
+    setPhotoMsg("ما اتضافش حاجة — اكتب اسم وكمية أكبر من صفر لكل سطر، أو احذف السطور الفاضية");
+    return;
+  }
+  photoRows = null;
+  drawPhotoRows();
+  setPhotoMsg("تمت الإضافة للمخزون: " + added + " صنف جديد، " + updated + " صنف اتحدثت كميته" +
+    (skipped ? "، واتساب " + skipped + " سطر ناقص" : ""));
+  store();
+}
+function photoFromFile(file) {
+  setPhotoMsg("جارٍ قراءة الصورة… ممكن تاخد دقيقة");
+  extractPhotoItems(file).then(function (out) {
+    if (!out.rows.length) {
+      photoRows = null; drawPhotoRows();
+      setPhotoMsg("ما لقيت أصناف واضحة في الصورة. جرّب صورة أقرب وإضاءة أحسن وخط أكبر، أو ضيف الأصناف يدوياً من «إضافة صنف» فوق");
+      return;
+    }
+    var fallbackSection = $("ph-section").value || defaultSection();
+    photoRows = out.rows.map(function (r) {
+      var ex = photoExisting(r.name);
+      if (ex && !parseNum(r.price) && ex.price) r.price = String(ex.price);
+      if (ex && !parseNum(r.costPrice) && ex.costPrice) r.costPrice = String(ex.costPrice);
+      if (ex && !r.partNumber && ex.partNumber) r.partNumber = ex.partNumber;
+      if (ex && !r.carBrand && ex.carBrand) r.carBrand = ex.carBrand;
+      if (ex && !r.carModel && ex.carModel) r.carModel = ex.carModel;
+      r.section = photoSectionForCategory(r.category, fallbackSection);
+      r.showDetails = !!(r.partNumber || r.carBrand || r.carModel);
+      return r;
+    });
+    drawPhotoRows();
+    setPhotoMsg("قرأت " + photoRows.length + " صنف من الصورة — راجع الاسم والكمية وصحح أي غلط قبل «إضافة للمخزون»" +
+      (out.engine === "tesseract" ? ". ملحوظة: قارئ الصور الحالي بيقرأ المطبوع أحسن من خط اليد، فراجع كل سطر" : ""));
+  }).catch(function () {
+    photoRows = null; drawPhotoRows();
+    setPhotoMsg("الميزة دي محتاجة إنترنت — تعذرت قراءة الصورة. البديل: ضيف الأصناف يدوياً من «إضافة صنف» أو «إدخال سريع»");
+  });
 }
 
 /* ================= التقارير وسجل الفواتير ================= */
@@ -4167,6 +4475,7 @@ function renderAll() {
   fillSectionSelect($("i-section"), null, false);
   fillSectionSelect($("q-section"), null, false);
   fillSectionSelect($("bp-section"), null, true);
+  fillSectionSelect($("ph-section"), null, false);
   /* لو بنعدّل صنف فئته مش من الأقسام المعروضة عند الإضافة (زي «عام»)، نضيفها مؤقتاً عشان التعديل ما يغيّرش فئته */
   if (editingId) {
     var ep = prod(editingId);
@@ -4289,6 +4598,15 @@ function renderAll() {
   $("i-photo-btn").onclick = function () { $("i-photo-file").click(); };
   $("i-photo-file").addEventListener("change", function (e) { if (e.target.files[0]) ocrPhoto(e.target.files[0]); e.target.value = ""; });
   $("i-apply").onclick = applyImport;
+  $("ph-btn").onclick = function () { $("ph-file").click(); };
+  $("ph-file").addEventListener("change", function (e) { if (e.target.files[0]) photoFromFile(e.target.files[0]); e.target.value = ""; });
+  $("ph-apply").onclick = applyPhotoRows;
+  $("ph-add-row").onclick = function () {
+    if (!photoRows) photoRows = [];
+    photoRows.push({ name: "", stock: "", price: "", costPrice: "", partNumber: "", carBrand: "", carModel: "", category: "", section: $("ph-section").value || defaultSection(), showDetails: false });
+    drawPhotoRows();
+  };
+  $("ph-cancel").onclick = function () { photoRows = null; drawPhotoRows(); setPhotoMsg("اتلغت القائمة — ما اتضافش حاجة للمخزون"); };
 
   /* التقارير */
   $("r-date").addEventListener("change", renderReports);
