@@ -938,6 +938,13 @@ var ACT_CODES = ["DFT-2DZD-ENJQ", "DFT-3NF2-RZF2", "DFT-3ZRW-EZUZ", "DFT-5W5N-E5
   "DFT-9MKX-9V6J", "DFT-CF58-UD58", "DFT-FD8P-RMWR", "DFT-KQGG-DR7S", "DFT-KW33-PXXC",
   "DFT-M5FD-ZFCQ", "DFT-MXZG-YBJT", "DFT-NH8Q-SENT", "DFT-P6SR-WD63", "DFT-T3YZ-QH3G",
   "DFT-TNKA-G3CV", "DFT-UUM2-TP2W", "DFT-V4D3-92RB", "DFT-VFHT-872U", "DFT-XGJ6-CCAK"];
+/* نوع المحل المرتبط ببعض أكواد التفعيل: بيتطبق مرة واحدة وقت التفعيل بس،
+   ومش بيغيّر نوع محل مفعّل قبل كده أو اختار نوعه بنفسه */
+var CODE_SHOP_TYPES = {
+  "DFT-2DZD-ENJQ": "بقالة",
+  "DFT-3NF2-RZF2": "بقالة",
+  "DFT-3ZRW-EZUZ": "سباكة"
+};
 var OWNER_WA_DEFAULT = "966504988106"; /* رقم واتساب صاحب التطبيق لرسائل التفعيل */
 
 var $ = function (id) { return document.getElementById(id); };
@@ -1337,6 +1344,22 @@ function toast(msg) {
 /* ================= أدوات ================= */
 function prod(id) { return S.products.find(function (p) { return p.id === id; }); }
 function sectionOf(p) { return p.category ? p.category : GENERAL_SECTION; }
+/* القسم الافتراضي لإضافة الأصناف = نوع المحل نفسه لو هو قسم معروف، وإلا أول قسم */
+function defaultSection() {
+  return SECTIONS.indexOf(S.settings.shopType) >= 0 ? S.settings.shopType : SECTIONS[0];
+}
+/* ظبط خانات القسم الافتراضية على مجال المحل (إضافة/إدخال سريع/استيراد/أسعار) */
+function applyShopTypeDefaults() {
+  var sec = defaultSection();
+  ["f-cat", "q-section", "i-section", "bp-section"].forEach(function (id) {
+    var sel = $(id);
+    if (!sel) return;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === sec) { sel.value = sec; break; }
+    }
+  });
+  if ($("f-cat")) syncFormExpiry();
+}
 function sectionOptions() {
   var extra = [];
   S.products.forEach(function (p) { var s = sectionOf(p); if (SECTIONS.indexOf(s) < 0 && extra.indexOf(s) < 0) extra.push(s); });
@@ -2019,7 +2042,7 @@ function setStockNotice(msg) { var n = $("s-notice"); n.textContent = msg; n.hid
 function resetProductForm() {
   editingId = null;
   ["f-name", "f-sku", "f-expiry", "f-price", "f-cost", "f-qty", "f-pack-qty", "f-pack-price", "f-price-ws"].forEach(function (id) { $(id).value = ""; });
-  $("f-cat").value = SECTIONS[0];
+  $("f-cat").value = defaultSection();
   $("f-unit").value = "حبة"; $("f-pack-name").value = "";
   $("f-title").textContent = "إضافة صنف";
   $("f-submit").textContent = "حفظ الصنف";
@@ -2067,7 +2090,7 @@ function submitProduct() {
   var packQty = round2(parseNum($("f-pack-qty").value));
   var payload = {
     name: name, sku: $("f-sku").value.trim(),
-    category: $("f-cat").value || SECTIONS[0],
+    category: $("f-cat").value || defaultSection(),
     expiryDate: isPharmacy ? $("f-expiry").value : keepExpiry,
     price: price, costPrice: isCashier() ? 0 : round2(parseNum($("f-cost").value)),
     stock: Math.max(0, round2(parseNum($("f-qty").value))),
@@ -2229,7 +2252,7 @@ function drawQRows() {
 }
 function applyQRows() {
   if (!qRows) return;
-  var section = $("q-section").value || SECTIONS[0];
+  var section = $("q-section").value || defaultSection();
   var added = 0;
   qRows.forEach(function (r) {
     var name = (r.name || "").trim();
@@ -2304,7 +2327,7 @@ function drawImportRows() {
 }
 function applyImport() {
   if (!importRows || !importRows.length) return;
-  var section = $("i-section").value || SECTIONS[0];
+  var section = $("i-section").value || defaultSection();
   var added = 0, updated = 0;
   importRows.forEach(function (r) {
     var name = (r.name || "").trim(); if (!name) return;
@@ -3856,6 +3879,14 @@ function tryActivate() {
   S.usedCodes[code] = shop;
   S.settings.shopName = shop;
   $("set-shop").value = shop;
+  /* مجال المحل من الكود: بيتطبق بس لو النوع لسه مش متحدد (فاضي/عام)،
+     فالمحل اللي اختار نوعه قبل كده ما يتغيّرش أبداً */
+  var codeType = CODE_SHOP_TYPES[code];
+  if (codeType && (!S.settings.shopType || S.settings.shopType === "عام")) {
+    S.settings.shopType = codeType;
+    $("set-shop-type").value = codeType;
+    applyShopTypeDefaults();
+  }
   err.hidden = true;
   store();
   refreshGate();
@@ -4146,7 +4177,7 @@ function renderAll() {
       $("f-cat").value = ec;
     }
   }
-  if (!$("f-cat").value) $("f-cat").value = SECTIONS[0];
+  if (!$("f-cat").value) $("f-cat").value = defaultSection();
   syncFormExpiry();
   applyLockBar();
   renderActInfo();
@@ -4446,7 +4477,9 @@ function renderAll() {
   /* الإعدادات */
   $("set-save").onclick = function () {
     S.settings.shopName = $("set-shop").value.trim();
+    var oldShopType = S.settings.shopType;
     S.settings.shopType = $("set-shop-type").value;
+    if (S.settings.shopType !== oldShopType) applyShopTypeDefaults();
     S.settings.bankAcc = $("set-acc").value.trim();
     S.settings.paperSize = $("set-paper").value;
     /* عملة ثانوية (F8): كود فاضي أو سعر 0/غير صالح = العرض الثانوي مقفول */
@@ -5068,6 +5101,7 @@ function renderAll() {
   $("storage-warn-close").onclick = function () { $("storage-warn").hidden = true; };
 
   renderAll();
+  applyShopTypeDefaults(); /* خانات القسم الافتراضية على مجال المحل من أول فتح */
   refreshGate(); /* لو التطبيق لسه ما اتفعّل، شاشة التفعيل بتقفل كل حاجة لحد إدخال كود صحيح */
   flushActivations(); /* إرسال أي تفعيلات معلّقة من فتحات سابقة بدون إنترنت */
   flushDriveBackups(); /* نسخة Drive: معلّقة أو مستحقة (24 ساعة) — بس لو التبديل شغّال */
