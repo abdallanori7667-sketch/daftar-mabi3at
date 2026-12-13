@@ -409,7 +409,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <p id="ph-msg" class="dim" role="status" hidden></p>
       <div id="ph-rows" style="margin-top:8px"></div>
       <div id="ph-actions" hidden>
-        <label class="lbl"><span>الكمية المكتوبة معناها شنو؟</span>
+        <label class="lbl"><span>ما المقصود بالكمية المكتوبة؟</span>
           <select id="ph-mode" aria-label="طريقة اعتماد الكمية">
             <option value="add">كمية جديدة تتضاف على الموجود</option>
             <option value="set">جرد: دي الكمية الموجودة فعلاً (تستبدل القديمة)</option>
@@ -468,10 +468,10 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 
     <div class="card" id="s-card-import">
       <h3>استيراد كشف أصناف</h3>
-      <p class="dim">الكتابة أو اللصق بيشتغل <b>بدون إنترنت</b>: في كل سطر اكتب الاسم ثم الكمية ثم سعر البيع ثم سعر التكلفة (اختياري). ولما يكون القسم <b>صيدلية</b> تقدر تضيف تاريخ الانتهاء اختيارياً بصيغة YYYY-MM-DD كعمود إضافي بعد السعر والتكلفة — مثال: «بانادول 10 500 400 2027-06-30». قراءة صورة الكشف بتحتاج إنترنت.</p>
+      <p class="dim">الكتابة أو اللصق بيشتغل <b>بدون إنترنت</b>: في كل سطر اكتب الاسم ثم الكمية ثم سعر البيع ثم سعر التكلفة (اختياري). ولما يكون القسم <b>صيدلية</b> تقدر تضيف تاريخ الانتهاء اختيارياً بصيغة YYYY-MM-DD كعمود إضافي بعد السعر والتكلفة — مثال: «بانادول 10 15 12 2027-06-30». قراءة صورة الكشف بتحتاج إنترنت.</p>
       <label class="lbl"><span>قسم الأصناف المستوردة</span>
         <select id="i-section" aria-label="قسم الأصناف المستوردة"></select></label>
-      <textarea id="i-text" class="mb" placeholder="مثال:&#10;سكر 1كجم 20 2500 2100&#10;زيت 5 لتر 8 18000" aria-label="نص الكشف"></textarea>
+      <textarea id="i-text" class="mb" placeholder="مثال:&#10;سكر 1كجم 20 25 21&#10;زيت 5 لتر 8 180" aria-label="نص الكشف"></textarea>
       <div class="row2">
         <button type="button" class="btn-main" id="i-parse">قراءة النص</button>
         <button type="button" class="btn-ghost" id="i-photo-btn">📷 صوّر الكشف</button>
@@ -496,7 +496,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 
     <div class="card owner-only" id="r-card-exp">
       <h3>مصروفات اليوم</h3>
-      <p class="dim">سجّل مصروفات اليوم المختار فوق (كهرباء، إيجار، عمال، ترحيل…) عشان يطلع لك صافي الربح الحقيقي.</p>
+      <p class="dim">سجّل مصروفات اليوم المختار فوق (كهرباء، إيجار، عمال، نقل وشحن…) عشان يطلع لك صافي الربح الحقيقي.</p>
       <div class="row2 mb">
         <input id="e-label" placeholder="نوع المصروف" aria-label="نوع المصروف">
         <input id="e-amount" class="num" inputmode="decimal" placeholder="المبلغ" aria-label="مبلغ المصروف">
@@ -640,10 +640,10 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <label class="lbl"><span>حساب استلام التحويلات (يظهر في الفاتورة)</span>
         <input id="set-acc" placeholder="اسم البنك ورقم الحساب" aria-label="حساب استلام التحويلات"></label>
       <p style="margin:10px 0 4px;font-size:14px"><b>حسابات استلام التحويلات (للمطابقة والتأكد)</b></p>
-      <p class="dim" style="line-height:1.8">أضف كل حساباتك اللي بتستلم عليها التحويلات (بنكك، فوري، أوكاش…). كل تحويل في شاشة البيع بيتربط بحساب استلام من دول، وفي سجل الفواتير بيظهر معاه القناة والحساب واسم المحوِّل ورقم الإشعار — وتأكيد الوصول ما بيتم إلا بعد ما تطابق الإيداع مع الحساب اللي وصله فعلياً.</p>
+      <p class="dim" style="line-height:1.8">أضف كل حساباتك اللي بتستلم عليها التحويلات (تحويل بنكي، محفظة إلكترونية…). كل تحويل في شاشة البيع بيتربط بحساب استلام من دول، وفي سجل الفواتير بيظهر معاه القناة والحساب واسم المحوِّل ورقم الإشعار — وتأكيد الوصول ما بيتم إلا بعد ما تطابق الإيداع مع الحساب اللي وصله فعلياً.</p>
       <div id="acc-list" class="mb"></div>
       <div class="row2 mb">
-        <label class="lbl" style="margin:0"><span>اسم البنك / المحفظة</span><input id="acc-bank" placeholder="مثال: بنك الخرطوم" aria-label="اسم بنك حساب الاستلام"></label>
+        <label class="lbl" style="margin:0"><span>اسم البنك / المحفظة</span><input id="acc-bank" placeholder="مثال: اسم البنك أو المحفظة" aria-label="اسم بنك حساب الاستلام"></label>
         <label class="lbl" style="margin:0"><span>رقم الحساب</span><input id="acc-number" placeholder="مثال: 123456789" aria-label="رقم حساب الاستلام"></label>
       </div>
       <button type="button" class="btn-ghost btn-block" id="acc-add">إضافة حساب استلام</button>
@@ -654,13 +654,15 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
           <option value="80">حراري 80mm</option>
           <option value="58">حراري 58mm</option>
         </select></label>
+      <label class="lbl"><span>عملة المحل (تظهر بجانب المبالغ — اتركها فارغة لعرض المبالغ بدون رمز)</span>
+        <input id="set-currency" placeholder="مثال: ر.س أو ج.م أو د.إ" aria-label="عملة المحل"></label>
       <p style="margin:14px 0 4px;font-size:14px"><b>عملة ثانوية للعرض (اختياري)</b></p>
-      <p class="dim" style="line-height:1.8">لو بتتعامل بالدولار مثلاً، اكتب الكود وسعر الصرف — المبالغ هتفضل بالجنيه زي ما هي، وجنبها المعادل بالعملة التانية بخط صغير في لوحة التحكم والإيصالات. <b>مقفولة افتراضياً، ومش بتغيّر أي مبلغ مخزّن ولا أي حساب.</b></p>
+      <p class="dim" style="line-height:1.8">لو بتتعامل بالدولار مثلاً، اكتب الكود وسعر الصرف — المبالغ هتفضل بعملة محلك زي ما هي، وجنبها المعادل بالعملة التانية بخط صغير في لوحة التحكم والإيصالات. <b>مقفولة افتراضياً، ومش بتغيّر أي مبلغ مخزّن ولا أي حساب.</b></p>
       <div class="row2 mb">
         <label class="lbl" style="margin:0"><span>كود العملة (مثال: USD)</span>
           <input id="set-sec-cur" placeholder="USD" dir="ltr" style="text-transform:uppercase" aria-label="كود العملة الثانوية"></label>
-        <label class="lbl" style="margin:0"><span>سعر الصرف — كم ج.س مقابل 1 وحدة؟</span>
-          <input id="set-sec-rate" class="num" inputmode="decimal" placeholder="مثال: 2500" aria-label="سعر صرف العملة الثانوية"></label>
+        <label class="lbl" style="margin:0"><span>سعر الصرف — كم من عملة محلك مقابل 1 وحدة؟</span>
+          <input id="set-sec-rate" class="num" inputmode="decimal" placeholder="مثال: 10" aria-label="سعر صرف العملة الثانوية"></label>
       </div>
       <button type="button" class="btn-main btn-block" id="set-save">حفظ الإعدادات</button>
     </div>
@@ -674,7 +676,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <button type="button" class="btn-ghost btn-block mb" id="set-del-old-imgs">احذف صور الإشعارات المؤكدة الأقدم من 60 يومًا</button>
       <p class="dim">بيحرّر مساحة من الجهاز: بيمسح صور إشعارات التحويلات اللي اتأكد وصولها من أكتر من 60 يوم بس — الفواتير وأرقامها ومجاميعها بتفضل زي ما هي بالظبط.</p>
       <label class="lbl"><span>رقم واتسابك (لإرسال النسخة الاحتياطية لنفسك آخر اليوم)</span>
-        <input id="set-wa" inputmode="tel" placeholder="مثال: 2499xxxxxxxx" aria-label="رقم واتساب صاحب المحل"></label>
+        <input id="set-wa" inputmode="tel" placeholder="رقمك مع رمز الدولة" aria-label="رقم واتساب صاحب المحل"></label>
       <button type="button" class="btn-ghost btn-block" id="set-backup-wa">تنزيل النسخة + فتح واتساب للإرسال لنفسك</button>
       <p class="dim">واتساب ما بيستقبل ملفات من رابط مباشرة: النسخة بتتنزّل الأول، وبعدين أرفقها بنفسك في المحادثة اللي بتتفتح.</p>
       <p style="margin:14px 0 4px;font-size:14px"><b>نسخة احتياطية عبر تيليجرام (اختياري)</b></p>
@@ -950,7 +952,10 @@ document.addEventListener("click", function (e) {
 /* ================= الحالة والحفظ ================= */
 var KEY = "daftar_file_v1";
 var OLD_KEY = "daftar_full_state_v5"; // مفتاح النسخة القديمة — للترحيل مرة واحدة
-var CHANNELS = ["بنكك", "برافو", "أوكاش", "فوري", "ماي كاشي", "ساهل", "بنك آخر"];
+var CHANNELS = ["تحويل بنكي", "محفظة إلكترونية", "تطبيق دفع", "أخرى"];
+/* قنوات قديمة من نسخ سابقة (أسماء تطبيقات دفع محلية) تظهر في السجلات التاريخية
+   باسم عام واحد — القيمة المخزنة نفسها ما بتتغيرش */
+function channelLabel(c) { return CHANNELS.indexOf(c) >= 0 ? c : (c ? "تحويل بنكي" : "—"); }
 var GENERAL_SECTION = "عام"; /* فئة الأصناف القديمة اللي كانت «قطع غيار سيارات» أو بدون فئة: تظهر في القوائم والفلاتر والتقارير بس ما بتتعرض كخيار عند إضافة صنف جديد */
 var PHARMACY_SECTION = "صيدلية";
 var SECTIONS = ["بقالة", "سباكة", "قطع غيار", "جوالات وإكسسوارات", "صيدلية", "ورشة", "أخرى"];
@@ -975,7 +980,7 @@ var $ = function (id) { return document.getElementById(id); };
 var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
 /* تقريب لمنزلتين عشريتين — الأسعار والتكلفة والكميات والدفعات كلها تدعم الكسور */
 function round2(n) { return Math.round(((+n) || 0) * 100) / 100; }
-var money = function (n) { return round2(n).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ج.س"; };
+var money = function (n) { var c = (S.settings.currency || "").trim(); return round2(n).toLocaleString("en-US", { maximumFractionDigits: 2 }) + (c ? " " + c : ""); };
 /* عملة ثانوية للعرض بس (F8): بتتفعّل من الإعدادات (كود + سعر صرف)، ومش بتغيّر أي قيمة مخزنة
    ولا أي حساب — التحويل عرضي بس (المبلغ ÷ السعر)، مقرب لمنزلتين. مقفولة افتراضياً */
 function secCurrencyOn() { return !!(S.settings.secCurrency && S.settings.secRate > 0); }
@@ -1035,7 +1040,7 @@ function emptyState() {
   return { products: [], invoices: [], debts: [], expenses: [], purchases: [], closedMonths: [],
     activation: null, usedCodes: {}, lastBackupAt: null, lastDriveBackupAt: null,
     drawer: { date: "", opening: 0, withdrawals: [] },
-    settings: { shopName: "", shopType: "", bankAcc: "", accounts: [], nextInvoice: 1, lowStockLimit: 3, ownerPin: "", recoveryCode: "", whatsapp: "", ownerWa: OWNER_WA_DEFAULT, paperSize: "a4", secCurrency: "", secRate: 0, tgBotToken: "", tgChatId: "", tgAutoBackup: false, driveAutoBackup: false } };
+    settings: { shopName: "", shopType: "", bankAcc: "", accounts: [], nextInvoice: 1, lowStockLimit: 3, ownerPin: "", recoveryCode: "", whatsapp: "", ownerWa: OWNER_WA_DEFAULT, paperSize: "a4", currency: "", secCurrency: "", secRate: 0, tgBotToken: "", tgChatId: "", tgAutoBackup: false, driveAutoBackup: false } };
 }
 function normalizeState(d) {
   var s = emptyState();
@@ -1124,6 +1129,8 @@ function normalizeState(d) {
     s.settings.whatsapp = d.settings.whatsapp || "";
     s.settings.ownerWa = d.settings.ownerWa || OWNER_WA_DEFAULT;
     s.settings.paperSize = ["a4", "58", "80"].indexOf(d.settings.paperSize) >= 0 ? d.settings.paperSize : "a4";
+    /* عملة المحل الأساسية (للعرض بس): فاضية = مبالغ بدون رمز عملة، والمحل يكتب رمزه بنفسه */
+    s.settings.currency = (d.settings.currency || "").trim().slice(0, 12);
     /* عملة ثانوية (F8، اختياري ومقفول افتراضياً): كود فاضي أو سعر 0/غير صالح = مفيش عرض ثانوي */
     s.settings.secCurrency = (d.settings.secCurrency || "").trim().toUpperCase().slice(0, 6);
     var sr = parseNum(d.settings.secRate);
@@ -1480,7 +1487,7 @@ function receiptText(inv) {
     if (inv.cashAmt > 0 && inv.bankAmt > 0) lines.push("الدفع: كاش " + money(inv.cashAmt) + " + تحويل " + money(inv.bankAmt));
   }
   if (inv.transferApp) {
-    lines.push("تحويل " + inv.transferApp + (inv.transferRef ? " — إشعار " + inv.transferRef : "") +
+    lines.push(channelLabel(inv.transferApp) + (inv.transferRef ? " — إشعار " + inv.transferRef : "") +
       (inv.confirmed ? " (تم التأكد من الوصول)" : " (لسه ما اتأكد الوصول)"));
     if (inv.sender) lines.push("اسم المحوِّل: " + inv.sender);
   }
@@ -2259,10 +2266,10 @@ function renderStockList() {
 function fillDemoProducts() {
   if (S.products.length) return;
   var demo = [
-    { name: "سكر 1 كجم", sku: "", category: "بقالة", price: 2500, costPrice: 2100, stock: 20, unit: "حبة" },
-    { name: "زيت طعام 1 لتر", sku: "", category: "بقالة", price: 6000, costPrice: 5000, stock: 12, unit: "حبة" },
-    { name: "ماسورة PVC نصف بوصة", sku: "", category: "سباكة", price: 3500, costPrice: 2600, stock: 15, unit: "متر" },
-    { name: "غطاء حماية جوال", sku: "", category: "جوالات وإكسسوارات", price: 5000, costPrice: 3000, stock: 10, unit: "حبة" }
+    { name: "سكر 1 كجم", sku: "", category: "بقالة", price: 25, costPrice: 21, stock: 20, unit: "حبة" },
+    { name: "زيت طعام 1 لتر", sku: "", category: "بقالة", price: 60, costPrice: 50, stock: 12, unit: "حبة" },
+    { name: "ماسورة PVC نصف بوصة", sku: "", category: "سباكة", price: 35, costPrice: 26, stock: 15, unit: "متر" },
+    { name: "غطاء حماية جوال", sku: "", category: "جوالات وإكسسوارات", price: 50, costPrice: 30, stock: 10, unit: "حبة" }
   ];
   demo.forEach(function (d) {
     S.products.push(Object.assign({ id: uid(), expiryDate: "", priceWholesale: 0, packName: "", packQty: 0, packPrice: 0 }, d));
@@ -2481,7 +2488,7 @@ function parsePhotoText(text) {
     if (m) { name = m[1]; qty = m[2]; price = m[3]; }
     if (!name) {
       /* الاسم ثم رقم أو اتنين أو تلاتة (كمية، سعر، [إجمالي/تكلفة]) */
-      m = line.match(/^(.+?)\s+([\d.,]+)(?:\s+(?:حبة|قطعة|كرتونة|علبة|دستة|شدة))?(?:\s+([\d.,]+))?(?:\s+([\d.,]+))?\s*(?:جنيه|ج\.س|ريال|SDG)?$/i);
+      m = line.match(/^(.+?)\s+([\d.,]+)(?:\s+(?:حبة|قطعة|كرتونة|علبة|دستة|شدة))?(?:\s+([\d.,]+))?(?:\s+([\d.,]+))?\s*(?:جنيه|ريال|درهم|دينار)?$/i);
       if (m && /[A-Za-z\u0600-\u06FF]/.test(m[1])) {
         name = m[1]; qty = m[2]; price = m[3] || "";
         if (m[4]) {
@@ -3031,7 +3038,7 @@ function renderStatement() {
 
 function invoiceRowHtml(inv) {
   var meta = [fmtDT(inv.createdAt)];
-  if (inv.transferApp) meta.push("تحويل " + inv.transferApp + (inv.confirmed ? " (مؤكد الوصول)" : " (غير مؤكد الوصول)"));
+  if (inv.transferApp) meta.push(channelLabel(inv.transferApp) + (inv.confirmed ? " (مؤكد الوصول)" : " (غير مؤكد الوصول)"));
   if (inv.transferApp && inv.recvAccount) meta.push("حساب الاستلام: " + inv.recvAccount);
   if (inv.transferApp && !inv.recvAccount && inv.bankAmt > 0) meta.push("حساب الاستلام: غير محدد");
   if (inv.transferApp && inv.transferRef) meta.push("رقم الإشعار: " + inv.transferRef);
@@ -3179,7 +3186,7 @@ function receiptMetaLines(inv) {
   }
   if (inv.cashAmt > 0 && inv.bankAmt > 0) lines.push("الدفع: كاش " + money(inv.cashAmt) + " + تحويل " + money(inv.bankAmt));
   if (inv.transferApp) {
-    lines.push("تحويل " + inv.transferApp + (inv.transferRef ? " — إشعار " + inv.transferRef : "") +
+    lines.push(channelLabel(inv.transferApp) + (inv.transferRef ? " — إشعار " + inv.transferRef : "") +
       (inv.confirmed ? " (تم التأكد من الوصول)" : " (لسه ما اتأكد الوصول)"));
     if (inv.sender) lines.push("اسم المحوِّل: " + inv.sender);
   }
@@ -3215,7 +3222,7 @@ function openReceipt(invId) {
   } else {
     $("rc-items").innerHTML = '<p class="dim" style="text-align:center">فاتورة قديمة بدون بنود محفوظة</p>';
   }
-  $("rc-total").innerHTML = moneyDual(inv.total); /* (F8) الإجمالي بالجنيه + المعادل الثانوي لو مفعّل */
+  $("rc-total").innerHTML = moneyDual(inv.total); /* (F8) الإجمالي بعملة المحل + المعادل الثانوي لو مفعّل */
   var meta = receiptMetaLines(inv);
   var hasImg = !!(inv.transferImgId || inv.transferImg);
   if (hasImg) {
@@ -3760,7 +3767,7 @@ function exportSalesCsv() {
     return [i.number, fmtDT(i.createdAt), TYPE_LABELS[i.type] || i.type, i.customer || "",
       i.items.map(function (it) { return it.name + " ×" + fmtQty(it.qty); }).join(" + "),
       round2(i.total + (i.discount || 0)), i.discount || 0, i.total, i.cashAmt, i.bankAmt, i.creditAmt,
-      i.transferApp || "", i.recvAccount || "", i.transferRef || "", i.sender || "",
+      (i.transferApp ? channelLabel(i.transferApp) : ""), i.recvAccount || "", i.transferRef || "", i.sender || "",
       i.confirmed == null ? "" : (i.confirmed ? "نعم" : "لا"), i.voided ? "ملغاة" : "سارية"].map(csvCell).join(",");
   });
   var csv = "﻿" + head.map(csvCell).join(",") + "\n" + rows.join("\n");
@@ -4265,7 +4272,7 @@ function openConfirmMatch(invId) {
   var rows = [
     ["فاتورة رقم", inv.number],
     ["مبلغ التحويل", money(inv.bankAmt)],
-    ["القناة", inv.transferApp || "—"],
+    ["القناة", channelLabel(inv.transferApp)],
     ["اسم المحوِّل", inv.sender || "—"],
     ["رقم الإشعار", inv.transferRef || "—"],
     ["حساب الاستلام المسجل", inv.recvAccount || "غير محدد"]
@@ -4522,6 +4529,7 @@ function renderAll() {
   $("set-wa").value = S.settings.whatsapp || "";
   $("set-owner-wa").value = S.settings.ownerWa || OWNER_WA_DEFAULT;
   $("set-paper").value = S.settings.paperSize || "a4";
+  $("set-currency").value = S.settings.currency || "";
   $("set-sec-cur").value = S.settings.secCurrency || "";
   $("set-sec-rate").value = S.settings.secRate > 0 ? S.settings.secRate : "";
   $("set-pin").value = S.settings.ownerPin || "";
@@ -4813,6 +4821,7 @@ function renderAll() {
     S.settings.bankAcc = $("set-acc").value.trim();
     S.settings.paperSize = $("set-paper").value;
     /* عملة ثانوية (F8): كود فاضي أو سعر 0/غير صالح = العرض الثانوي مقفول */
+    S.settings.currency = $("set-currency").value.trim().slice(0, 12);
     S.settings.secCurrency = $("set-sec-cur").value.trim().toUpperCase();
     var sr = parseNum($("set-sec-rate").value);
     S.settings.secRate = (isFinite(sr) && sr > 0) ? round2(sr) : 0;
@@ -4967,7 +4976,7 @@ function renderAll() {
     if (i.type === "quote") return "عرض سعر";
     var parts = [];
     if (i.cashAmt > 0) parts.push("نقدي");
-    if (i.bankAmt > 0) parts.push("تحويل" + (i.transferApp ? " (" + i.transferApp + ")" : ""));
+    if (i.bankAmt > 0) parts.push("تحويل" + (i.transferApp ? " (" + channelLabel(i.transferApp) + ")" : ""));
     if (i.creditAmt > 0) parts.push("آجل");
     return parts.join(" + ") || "نقدي";
   }
@@ -5308,6 +5317,7 @@ function renderAll() {
       S = restored;
       $("set-shop").value = S.settings.shopName;
       $("set-shop-type").value = S.settings.shopType || "";
+      $("set-currency").value = S.settings.currency || "";
       $("set-sec-cur").value = S.settings.secCurrency || "";
       $("set-sec-rate").value = S.settings.secRate > 0 ? S.settings.secRate : "";
       $("set-acc").value = S.settings.bankAcc;
