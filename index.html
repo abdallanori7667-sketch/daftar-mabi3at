@@ -98,6 +98,10 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 .btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--field)}
 /* فلتر طريقة الدفع في سجل الفواتير (F4): الزر النشط بلون التطبيق عشان يبان المختار */
 #r-pay-filters .btn-ghost.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+/* أزرار فلترة الماركات السريعة لمحلات قطع الغيار (v19): نفس شكل فلتر الدفع */
+.brand-chips{display:flex;flex-wrap:wrap;gap:6px}
+.brand-chips .btn-ghost{min-height:40px;padding:6px 12px}
+.brand-chips .btn-ghost.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .btn-danger{background:var(--red);color:#fff;border:0}
 .btn-block{width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -270,6 +274,12 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
 <main>
   <!-- ============ لوحة التحكم ============ -->
   <section id="tab-dashboard">
+    <div class="card" id="dash-onboard" hidden>
+      <h3>أهلاً بيك 👋</h3>
+      <p id="dash-onboard-text" style="line-height:1.9;margin:6px 0 10px"></p>
+      <button type="button" class="btn-main btn-block" id="dash-onboard-btn">فهمت، ابدأ العمل</button>
+    </div>
+
     <div class="card">
       <div class="line" style="border:0;padding-top:0">
         <div><h3 style="margin:0">لوحة التحكم</h3><span class="dim" id="dash-date"></span></div>
@@ -329,6 +339,7 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
     <div class="card" id="p-card-search">
       <input id="p-q" class="mb" placeholder="ابحث بالاسم أو الكود" aria-label="ابحث بالاسم أو الكود">
       <select id="p-section" class="mb" aria-label="تصفية حسب القسم"></select>
+      <div id="p-brand-chips" class="brand-chips mb" role="group" aria-label="فلترة سريعة حسب ماركة العربية" hidden></div>
       <button type="button" class="btn-main btn-block" id="p-scan-btn">📷 صوّر الباركود</button>
       <input type="file" id="p-scan-file" accept="image/*" capture="environment" hidden aria-label="صورة الباركود">
       <p id="p-scan-msg" class="dim" role="status" hidden></p>
@@ -455,6 +466,7 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
       <h3 id="s-count">الأصناف</h3>
       <input id="s-q" class="mb" placeholder="ابحث بالاسم أو الكود أو رقم القطعة" aria-label="ابحث في المخزون بالاسم أو الكود أو رقم القطعة">
       <select id="s-section" class="mb" aria-label="تصفية المخزون حسب القسم"></select>
+      <div id="s-brand-chips" class="brand-chips mb" role="group" aria-label="فلترة المخزون حسب ماركة العربية" hidden></div>
       <p id="s-low-alert" class="warn" role="status" hidden></p>
       <p id="s-expiry-alert" class="warn" role="status" hidden></p>
       <div class="row2 mb">
@@ -696,6 +708,10 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
           <option value="">عام (بدون حقول إضافية)</option>
           <option value="بقالة">بقالة</option>
           <option value="سباكة">سباكة</option>
+          <option value="قطع غيار">قطع غيار (كل الماركات)</option>
+          <option value="قطع غيار - ياباني">قطع غيار - ياباني</option>
+          <option value="قطع غيار - كوري وياباني">قطع غيار - كوري وياباني</option>
+          <option value="قطع غيار - صيني">قطع غيار - صيني</option>
           <option value="جوالات وإكسسوارات">جوالات وإكسسوارات</option>
           <option value="صيدلية">صيدلية</option>
           <option value="ورشة">ورشة صيانة</option>
@@ -772,7 +788,7 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
         </div>
       </div>
       <p id="set-msg" class="dim" role="status" hidden></p>
-      <p class="dim" style="margin-top:8px">إصدار التطبيق: v18</p>
+      <p class="dim" style="margin-top:8px">إصدار التطبيق: v19</p>
     </div>
 
     <div class="card owner-only" id="set-card-close">
@@ -1047,7 +1063,20 @@ var GENERAL_SECTION = "عام"; /* فئة الأصناف القديمة اللي
 var PHARMACY_SECTION = "صيدلية";
 var SECTIONS = ["بقالة", "سباكة", "قطع غيار", "جوالات وإكسسوارات", "صيدلية", "ورشة", "أخرى"];
 /* أنواع المحلات (F5): بتتسجل في الإعدادات (S.settings.shopType) — القيمة الفاضية = «عام» = مفيش حقول إضافية */
-var SHOP_TYPES = ["عام", "بقالة", "سباكة", "جوالات وإكسسوارات", "صيدلية", "ورشة"];
+var SHOP_TYPES = ["عام", "بقالة", "سباكة", "قطع غيار", "قطع غيار - ياباني", "قطع غيار - كوري وياباني", "قطع غيار - صيني", "جوالات وإكسسوارات", "صيدلية", "ورشة"];
+/* تخصصات قطع الغيار الفرعية (v19): كل تخصص وماركاته اللي بتظهر في أزرار
+   الفلترة السريعة — «قطع غيار» العامة بتجمع كل الماركات. قسم الأصناف
+   نفسه بيبقى «قطع غيار» لكل التخصصات، التخصص بيتحكم في الفلترة والإرشاد بس */
+var AUTO_BRANDS = {
+  "قطع غيار - ياباني": ["تويوتا", "نيسان", "ميتسوبيشي", "سوزوكي"],
+  "قطع غيار - كوري وياباني": ["هيونداي", "كيا", "تويوتا", "نيسان", "ميتسوبيشي"],
+  "قطع غيار - صيني": ["BYD", "جيلي", "شيري", "شانجان", "هافال", "MG"]
+};
+AUTO_BRANDS["قطع غيار"] = AUTO_BRANDS["قطع غيار - ياباني"]
+  .concat(AUTO_BRANDS["قطع غيار - كوري وياباني"], AUTO_BRANDS["قطع غيار - صيني"])
+  .filter(function (b, i, a) { return a.indexOf(b) === i; });
+function isAutoPartsType(t) { return !!AUTO_BRANDS[t]; }
+function autoBrands() { return AUTO_BRANDS[S.settings.shopType] || []; }
 var TYPE_LABELS = { sale: "فاتورة بيع", return: "مرتجع", quote: "عرض سعر", payment: "تحصيل دين" };
 /* أكواد التفعيل — الدفعة الأولى (20 كود). كل كود بيتربط باسم المحل عند أول تفعيل ناجح وما بيفتح إلا المحل ده */
 var ACT_CODES = ["DFT-2DZD-ENJQ", "DFT-3NF2-RZF2", "DFT-3ZRW-EZUZ", "DFT-5W5N-E5R9", "DFT-9KT4-VCKE",
@@ -1060,8 +1089,8 @@ var CODE_SHOP_TYPES = {
   "DFT-2DZD-ENJQ": "بقالة",
   "DFT-3NF2-RZF2": "بقالة",
   "DFT-3ZRW-EZUZ": "سباكة",
-  "DFT-5W5N-E5R9": "قطع غيار",
-  "DFT-9KT4-VCKE": "قطع غيار",
+  "DFT-5W5N-E5R9": "قطع غيار - ياباني",
+  "DFT-9KT4-VCKE": "قطع غيار - كوري وياباني",
   "DFT-9MKX-9V6J": "بقالة"
 };
 var OWNER_WA_DEFAULT = "966504988106"; /* رقم واتساب صاحب التطبيق لرسائل التفعيل */
@@ -1130,7 +1159,7 @@ function emptyState() {
   return { products: [], invoices: [], debts: [], expenses: [], purchases: [], closedMonths: [], customers: [], damages: [],
     activation: null, usedCodes: {}, lastBackupAt: null, lastDriveBackupAt: null,
     drawer: { date: "", opening: 0, withdrawals: [] },
-    settings: { shopName: "", shopType: "", bankAcc: "", accounts: [], nextInvoice: 1, lowStockLimit: 3, ownerPin: "", recoveryCode: "", whatsapp: "", ownerWa: OWNER_WA_DEFAULT, paperSize: "a4", currency: "", secCurrency: "", secRate: 0, tgBotToken: "", tgChatId: "", tgAutoBackup: false, driveAutoBackup: false } };
+    settings: { shopName: "", shopType: "", bankAcc: "", accounts: [], nextInvoice: 1, lowStockLimit: 3, ownerPin: "", recoveryCode: "", whatsapp: "", ownerWa: OWNER_WA_DEFAULT, paperSize: "a4", currency: "", secCurrency: "", secRate: 0, tgBotToken: "", tgChatId: "", tgAutoBackup: false, driveAutoBackup: false, onboardSeen: false } };
 }
 function normalizeState(d) {
   var s = emptyState();
@@ -1240,6 +1269,10 @@ function normalizeState(d) {
     s.settings.tgAutoBackup = !!d.settings.tgAutoBackup;
     /* نسخ Drive التلقائي (v14، اختياري ومقفول افتراضياً): false للمحلات القديمة = مفيش أي إرسال */
     s.settings.driveAutoBackup = !!d.settings.driveAutoBackup;
+    /* بطاقة إرشاد أول استخدام (v19، إضافي): محل مفعّل من قبل الميزة وبلا علم
+       = شاف طريقه خلاص، ما تظهرلوش. محل لسه ما فعّلش = تظهر بعد تفعيله مرة
+       واحدة، وبعد إغلاقها العلم بيتحفظ true وما ترجعش أبداً */
+    s.settings.onboardSeen = d.settings.onboardSeen === undefined ? !!d.activation : !!d.settings.onboardSeen;
   }
   if (d.activation && d.activation.code) {
     var at = +d.activation.at || Date.now();
@@ -1489,6 +1522,7 @@ function prod(id) { return S.products.find(function (p) { return p.id === id; })
 function sectionOf(p) { return p.category ? p.category : GENERAL_SECTION; }
 /* القسم الافتراضي لإضافة الأصناف = نوع المحل نفسه لو هو قسم معروف، وإلا أول قسم */
 function defaultSection() {
+  if (isAutoPartsType(S.settings.shopType)) return "قطع غيار";
   return SECTIONS.indexOf(S.settings.shopType) >= 0 ? S.settings.shopType : SECTIONS[0];
 }
 /* ظبط خانات القسم الافتراضية على مجال المحل (إضافة/إدخال سريع/استيراد/أسعار) */
@@ -1866,6 +1900,11 @@ $("dash-backup-btn").onclick = function () {
   downloadBackup().then(function () { toast("تم تنزيل النسخة الاحتياطية"); });
 };
 $("dash-backup-close").onclick = function () { backupBannerDismissed = true; $("dash-backup").hidden = true; };
+  $("dash-onboard-btn").onclick = function () {
+    S.settings.onboardSeen = true;
+    store();
+    renderOnboard();
+  };
 $("dash-stat-sales").onclick = function () { goTo("reports", "r-card-day"); };
 $("dash-stat-profit").onclick = function () { goTo("reports", "r-card-day"); };
 $("dash-stat-debts").onclick = function () { goTo("reports", "r-card-debts"); };
@@ -1905,11 +1944,36 @@ function fillSectionSelect(sel, allLabel, includeCustom) {
   opts.forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o); });
   if (cur && opts.indexOf(cur) >= 0) sel.value = cur;
 }
+/* فلترة الماركة السريعة (v19): ماركة مختارة لكل قائمة (بيع/مخزون)، فاضية = الكل.
+   المطابقة على نص بحث الصنف نفسه (الاسم + الماركة + الموديل)، فالماركة
+   بتتلقط سواء مسجلة في خانة ماركة العربية أو مكتوبة في اسم الصنف نفسه */
+var posBrand = "", stockBrand = "";
+function brandMatch(p, brand) {
+  if (!brand) return true;
+  return productSearchText(p).indexOf(brand.toLowerCase()) >= 0;
+}
+function renderBrandChips(boxId, current, onPick) {
+  var box = $(boxId);
+  if (!box) return;
+  var brands = autoBrands();
+  if (!brands.length) { box.hidden = true; box.innerHTML = ""; return; }
+  if (current && brands.indexOf(current) < 0) current = "";
+  box.hidden = false;
+  box.innerHTML = ["", ].concat(brands).map(function (b) {
+    return '<button type="button" class="btn-ghost' + (b === current ? " on" : "") +
+      '" data-brand="' + esc(b) + '" aria-pressed="' + (b === current) + '">' + esc(b || "الكل") + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-brand]"), function (btn) {
+    btn.onclick = function () { onPick(btn.getAttribute("data-brand")); };
+  });
+}
 function renderPosList() {
   var q = $("p-q").value.trim().toLowerCase();
   var sec = $("p-section").value;
+  if (posBrand && autoBrands().indexOf(posBrand) < 0) posBrand = "";
+  renderBrandChips("p-brand-chips", posBrand, function (b) { posBrand = b; renderPosList(); });
   var list = S.products.filter(function (p) {
-    return (!sec || sectionOf(p) === sec) &&
+    return (!sec || sectionOf(p) === sec) && brandMatch(p, posBrand) &&
       productSearchText(p).indexOf(q) >= 0;
   });
   $("p-list").innerHTML = list.length ? list.map(function (p) {
@@ -2324,6 +2388,8 @@ function expiryCounts() {
 }
 var lowOnly = false;
 function renderStockList() {
+  if (stockBrand && autoBrands().indexOf(stockBrand) < 0) stockBrand = "";
+  renderBrandChips("s-brand-chips", stockBrand, function (b) { stockBrand = b; renderStockList(); });
   var sec = $("s-section").value;
   var q = $("s-q").value.trim().toLowerCase();
   var limit = S.settings.lowStockLimit || 3;
@@ -2344,7 +2410,7 @@ function renderStockList() {
   $("s-demo").hidden = S.products.length > 0;
   $("s-low-limit").value = limit;
   var list = S.products.filter(function (p) {
-    return (!sec || sectionOf(p) === sec) &&
+    return (!sec || sectionOf(p) === sec) && brandMatch(p, stockBrand) &&
       (!lowOnly || p.stock <= limit) &&
       (!q || productSearchText(p).indexOf(q) >= 0);
   });
@@ -4813,9 +4879,26 @@ function renderPulse() {
 
 /* إخفاء بانر النسخة للجلسة دي بس (v14): بيظهر تاني عند الفتح الجاي لو لسه مفيش نسخة حديثة */
 var backupBannerDismissed = false;
+/* بطاقة إرشاد أول استخدام (v19): بتظهر مرة واحدة بعد أول تفعيل، بنص على
+   قد مجال المحل، وزر «فهمت، ابدأ العمل» بيقفلها للأبد (علم في الإعدادات) */
+function onboardText() {
+  var t = S.settings.shopType;
+  if (isAutoPartsType(t)) return "تم ضبط واجهتك تلقائياً لـ " + t + ". نصيحة للجرد السريع: عند كتابة الأصناف في الورقة لتصويرها، اكتب اسم القطعة مع الموديل (مثال: تيل فرامل كورولا 2015 أو فلتر زيت أكسنت) لتجدها في ثانية عند البيع.";
+  if (t === "بقالة") return "تم ضبط واجهتك للسوبرماركت والبقالة. صوّر ورقة الجرد بخط واضح وستتم مراجعة الأصناف قبل إضافتها للمخزن مباشرة.";
+  if (t === "سباكة") return "تم ضبط واجهتك لمواد السباكة والمغالق. اكتب الصنف والمقاس في ورقة الجرد وصوّرها لتنزيل المخزون فوراً.";
+  return "";
+}
+function renderOnboard() {
+  var card = $("dash-onboard");
+  if (!card) return;
+  var txt = (!DEMO && isActivated() && !S.settings.onboardSeen) ? onboardText() : "";
+  card.hidden = !txt;
+  if (txt) $("dash-onboard-text").textContent = txt;
+}
 function renderDashboard() {
   var dash = $("tab-dashboard");
   if (!dash) return;
+  renderOnboard();
   var shop = S.settings.shopName || "";
   var appShop = $("app-shop"); if (appShop) appShop.textContent = shop;
   var drShop = $("drawer-shop"); if (drShop) drShop.textContent = shop;
@@ -5238,7 +5321,11 @@ function renderAll() {
     S.settings.shopName = $("set-shop").value.trim();
     var oldShopType = S.settings.shopType;
     S.settings.shopType = $("set-shop-type").value;
-    if (S.settings.shopType !== oldShopType) applyShopTypeDefaults();
+    if (S.settings.shopType !== oldShopType) {
+      posBrand = ""; stockBrand = "";
+      applyShopTypeDefaults();
+      renderPosList(); renderStockList(); renderOnboard();
+    }
     S.settings.bankAcc = $("set-acc").value.trim();
     S.settings.paperSize = $("set-paper").value;
     /* عملة ثانوية (F8): كود فاضي أو سعر 0/غير صالح = العرض الثانوي مقفول */
