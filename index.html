@@ -443,25 +443,12 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
 
     <div class="card owner-only" id="s-card-photo">
       <h3>إضافة البضاعة من صورة</h3>
-      <p class="dim" style="line-height:1.8">اعمل جرد المحل واكتب الأصناف والكميات بخط إيدك على ورقة (والسعر لو عايز)، صوّر الورقة، وحتظهر لك قائمة تراجعها وتصححها قبل ما تتضاف للمخزون. القراءة بتحتاج إنترنت، وخط اليد ممكن يغلط — عشان كده مفيش حاجة بتتضاف إلا بعد مراجعتك وضغط «إضافة للمخزون».</p>
+      <p class="dim" style="line-height:1.8">اعمل جرد المحل واكتب الأصناف والكميات بخط إيدك على ورقة (والسعر لو عايز)، صوّر الورقة، وحتظهر لك قائمة تراجعها وتصححها قبل ما تتضاف للمخزون. القراءة بتحتاج إنترنت، وخط اليد ممكن يغلط — عشان كده مفيش حاجة بتتضاف إلا بعد مراجعتك في شاشة المراجعة وضغط «اعتماد وإضافة للمخزون».</p>
       <label class="lbl"><span>القسم الافتراضي (لما تصنيف الصورة مش معروف)</span>
         <select id="ph-section" aria-label="القسم الافتراضي لأصناف الصورة"></select></label>
       <button type="button" class="btn-main btn-block" id="ph-btn">📷 إضافة من صورة</button>
       <input type="file" id="ph-file" accept="image/*" capture="environment" hidden aria-label="صورة قائمة الجرد">
       <p id="ph-msg" class="dim" role="status" hidden></p>
-      <div id="ph-rows" style="margin-top:8px"></div>
-      <div id="ph-actions" hidden>
-        <label class="lbl"><span>ما المقصود بالكمية المكتوبة؟</span>
-          <select id="ph-mode" aria-label="طريقة اعتماد الكمية">
-            <option value="add">كمية جديدة تتضاف على الموجود</option>
-            <option value="set">جرد: دي الكمية الموجودة فعلاً (تستبدل القديمة)</option>
-          </select></label>
-        <div class="row2">
-          <button type="button" class="btn-ghost" id="ph-add-row">+ سطر فاضي</button>
-          <button type="button" class="btn-ghost" id="ph-cancel">إلغاء القائمة</button>
-        </div>
-        <button type="button" class="btn-main btn-block" id="ph-apply" style="margin-top:8px">إضافة للمخزون</button>
-      </div>
     </div>
 
     <div class="card" id="s-card-list">
@@ -785,7 +772,7 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
         </div>
       </div>
       <p id="set-msg" class="dim" role="status" hidden></p>
-      <p class="dim" style="margin-top:8px">إصدار التطبيق: v17</p>
+      <p class="dim" style="margin-top:8px">إصدار التطبيق: v18</p>
     </div>
 
     <div class="card owner-only" id="set-card-close">
@@ -973,6 +960,28 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
         <input id="unlock-recovery-code" inputmode="numeric" placeholder="8 أرقام" aria-label="كود الاسترداد"></label>
       <p id="unlock-recovery-err" class="err" role="alert" hidden></p>
       <button type="button" class="btn-main btn-block" id="unlock-recovery-btn">فتح الصلاحيات بكود الاسترداد</button>
+    </div>
+  </div>
+</div>
+
+<!-- مراجعة أصناف الصورة قبل الحفظ: ما بيتضافش حاجة للمخزون إلا بضغط «اعتماد وإضافة للمخزون» -->
+<div id="ph-review-modal" class="overlay" hidden role="dialog" aria-modal="true" aria-label="مراجعة الأصناف قبل الحفظ">
+  <div class="sheet" style="max-width:560px">
+    <h3 style="font-size:16px">مراجعة الأصناف قبل الحفظ</h3>
+    <p class="dim" style="line-height:1.8;margin:0 0 8px">راجع الاسم والكمية والسعر وصحح أي غلط من قراءة خط اليد. مفيش حاجة حتتضاف للمخزون إلا لما تضغط «اعتماد وإضافة للمخزون».</p>
+    <p id="ph-review-msg" class="dim" role="status" style="font-weight:700" hidden></p>
+    <div id="ph-rows"></div>
+    <div id="ph-actions" hidden>
+      <label class="lbl"><span>ما المقصود بالكمية المكتوبة؟</span>
+        <select id="ph-mode" aria-label="طريقة اعتماد الكمية">
+          <option value="add">كمية جديدة تتضاف على الموجود</option>
+          <option value="set">جرد: دي الكمية الموجودة فعلاً (تستبدل القديمة)</option>
+        </select></label>
+      <div class="row2">
+        <button type="button" class="btn-ghost" id="ph-add-row">+ إضافة صنف</button>
+        <button type="button" class="btn-ghost" id="ph-cancel">إلغاء</button>
+      </div>
+      <button type="button" class="btn-main btn-block" id="ph-apply" style="margin-top:8px">اعتماد وإضافة للمخزون</button>
     </div>
   </div>
 </div>
@@ -2590,7 +2599,8 @@ function ocrPhoto(file) {
    Tesseract كاحتياطي (بيقرأ المطبوع، وخط اليد ضعيف عنده) مع تنبيه صريح. */
 var PHOTO_EXTRACT_ENDPOINT = "https://script.google.com/macros/s/AKfycbzXiNBhx_2On5oITl_G_2ztWcDYgk5N3mu2zVlYI0GPE0QdxSQ0oGWUBYcEmR8r_qk4Qg/exec";
 var photoRows = null;
-function setPhotoMsg(msg) { var n = $("ph-msg"); n.textContent = msg; n.hidden = !msg; }
+function setPhotoMsg(msg) { var n = $("ph-msg"); n.textContent = msg; n.hidden = !msg;
+  var m = $("ph-review-msg"); if (m) { m.textContent = msg; m.hidden = !msg; } }
 function cleanPhotoName(name) {
   return String(name || "").replace(/[|•·]/g, " ").replace(/\s+/g, " ")
     .replace(/^[-–—:،,.;]+|[-–—:،,.;]+$/g, "").trim();
@@ -2728,12 +2738,18 @@ function photoExisting(name) {
 }
 function drawPhotoRows() {
   var has = !!(photoRows && photoRows.length);
-  $("ph-actions").hidden = !has;
+  $("ph-actions").hidden = !photoRows;
+  /* شاشة المراجعة قبل الحفظ: بتفتح أول ما توصل أصناف الصورة وبتفضل مفتوحة
+     لحد الاعتماد أو الإلغاء — حتى لو اتحذفت كل السطور، عشان يقدر يضيف صنف يدوي */
+  var modal = $("ph-review-modal");
+  var wasHidden = modal.hidden;
+  modal.hidden = !photoRows;
+  document.body.style.overflow = photoRows ? "hidden" : "";
   if (!photoRows) { $("ph-rows").innerHTML = ""; return; }
   var sections = sectionOptions();
   $("ph-rows").innerHTML =
-    '<div class="dim" style="display:grid;grid-template-columns:44px 1fr 1fr 1fr 44px;gap:6px;margin-bottom:4px;font-size:13px">' +
-    '<span></span><span>الكمية</span><span>سعر البيع</span><span>التكلفة</span><span></span></div>' +
+    '<div class="dim" style="display:grid;grid-template-columns:40px 1fr 1fr 1fr auto;gap:6px;margin-bottom:4px;font-size:13px">' +
+    '<span></span><span>الكمية</span><span>السعر</span><span>التكلفة</span><span></span></div>' +
     photoRows.map(function (r, i) {
       var ex = photoExisting(r.name);
       var rowSection = sections.indexOf(r.section) >= 0 ? r.section : photoSectionForCategory(r.category, $("ph-section").value || defaultSection());
@@ -2748,15 +2764,16 @@ function drawPhotoRows() {
         '<label class="lbl" style="margin:0"><span>الموديل</span><input value="' + esc(r.carModel || "") + '" data-ph="' + i + ':carModel" aria-label="موديل السيارة"></label></div>'
         : '<button type="button" class="btn-ghost" data-ph-details="' + i + '" style="margin-top:6px">+ تفاصيل</button>';
       return '<div style="border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px">' +
-        '<input value="' + esc(r.name) + '" data-ph="' + i + ':name" aria-label="اسم الصنف ' + (i + 1) + '" style="width:100%;font-size:17px;margin-bottom:4px">' +
+        '<label class="lbl" style="margin:0 0 4px"><span>الاسم</span>' +
+        '<input value="' + esc(r.name) + '" data-ph="' + i + ':name" aria-label="اسم الصنف ' + (i + 1) + '" style="width:100%;font-size:17px"></label>' +
         (ex ? '<p class="dim" style="margin:0 0 6px">موجود في المخزون — كميته الحالية ' + esc(String(ex.stock)) + ' وقسمه «' + esc(sectionOf(ex)) + '» (مش هيتغير)</p>'
             : '<p class="dim" style="margin:0 0 6px">صنف جديد</p>') +
-        '<div style="display:grid;grid-template-columns:44px 1fr 1fr 1fr 44px;gap:6px;align-items:center">' +
+        '<div style="display:grid;grid-template-columns:40px 1fr 1fr 1fr auto;gap:6px;align-items:center">' +
         '<button type="button" class="btn-ghost" data-ph-step="' + i + ':-1" aria-label="نقّص الكمية">−</button>' +
         '<input class="num" inputmode="decimal" value="' + esc(r.stock) + '" placeholder="الكمية" data-ph="' + i + ':stock" aria-label="الكمية">' +
-        '<input class="num" inputmode="decimal" value="' + esc(r.price) + '" placeholder="اختياري" data-ph="' + i + ':price" aria-label="سعر البيع">' +
+        '<input class="num" inputmode="decimal" value="' + esc(r.price) + '" placeholder="اختياري" data-ph="' + i + ':price" aria-label="السعر">' +
         '<input class="num" inputmode="decimal" value="' + esc(r.costPrice) + '" placeholder="اختياري" data-ph="' + i + ':costPrice" aria-label="سعر التكلفة">' +
-        '<button type="button" class="btn-ghost" data-ph-del="' + i + '" aria-label="حذف السطر">✕</button></div>' +
+        '<button type="button" class="btn-ghost" data-ph-del="' + i + '" aria-label="حذف الصنف">حذف</button></div>' +
         '<label class="lbl" style="margin:6px 0 0"><span>القسم</span><select data-ph="' + i + ':section" aria-label="قسم الصنف">' + sectionOpts + '</select></label>' +
         details +
         '<button type="button" class="btn-ghost" data-ph-step="' + i + ':1" aria-label="زوّد الكمية" style="margin-top:6px">+1 كمية</button></div>';
@@ -2784,6 +2801,11 @@ function drawPhotoRows() {
       drawPhotoRows();
     };
   });
+  if (wasHidden && has) {
+    var stale = $("ph-review-msg"); stale.textContent = ""; stale.hidden = true;
+    var first = $("ph-rows").querySelector('[data-ph="0:name"]');
+    if (first) first.focus();
+  }
 }
 function applyPhotoRows() {
   if (!photoRows || !photoRows.length) return;
@@ -2848,7 +2870,7 @@ function photoFromFile(file) {
       return r;
     });
     drawPhotoRows();
-    setPhotoMsg("قرأت " + photoRows.length + " صنف من الصورة — راجع الاسم والكمية وصحح أي غلط قبل «إضافة للمخزون»" +
+    setPhotoMsg("قرأت " + photoRows.length + " صنف من الصورة — راجع الاسم والكمية وصحح أي غلط قبل «اعتماد وإضافة للمخزون»" +
       (out.engine === "tesseract" ? ". ملحوظة: قارئ الصور الحالي بيقرأ المطبوع أحسن من خط اليد، فراجع كل سطر" : ""));
   }).catch(function () {
     photoRows = null; drawPhotoRows();
@@ -5017,8 +5039,15 @@ function renderAll() {
     if (!photoRows) photoRows = [];
     photoRows.push({ name: "", stock: "", price: "", costPrice: "", partNumber: "", carBrand: "", carModel: "", category: "", section: $("ph-section").value || defaultSection(), showDetails: false });
     drawPhotoRows();
+    var added = $("ph-rows").querySelector('[data-ph="' + (photoRows.length - 1) + ':name"]');
+    if (added) added.focus();
   };
-  $("ph-cancel").onclick = function () { photoRows = null; drawPhotoRows(); setPhotoMsg("اتلغت القائمة — ما اتضافش حاجة للمخزون"); };
+  var cancelPhotoReview = function () { photoRows = null; drawPhotoRows(); setPhotoMsg("اتلغت المراجعة — ما اتضافش حاجة للمخزون"); };
+  $("ph-cancel").onclick = cancelPhotoReview;
+  $("ph-review-modal").addEventListener("click", function (e) { if (e.target === this) cancelPhotoReview(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("ph-review-modal").hidden) cancelPhotoReview();
+  });
 
   /* التقارير */
   $("r-date").addEventListener("change", renderReports);
