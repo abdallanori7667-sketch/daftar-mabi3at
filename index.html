@@ -5617,6 +5617,17 @@ function renderAll() {
     deferredInstall.userChoice.then(function () { deferredInstall = null; $("set-install").hidden = true; });
   };
   if ("serviceWorker" in navigator) {
+    /* تحديث صامت: لما نسخة جديدة تسيطر (controllerchange) نطمن صاحب
+       المحل مرة واحدة بس — من غير إعادة تحميل أصلًا فمفيش reload loop،
+       وبشرط وجود controller سابق عشان أول تثبيت ما يظهرش التنبيه.
+       البيانات في LocalStorage منفصلة عن كاش الملفات وما بتتلمسش. */
+    var hadController = !!navigator.serviceWorker.controller;
+    var updateToastShown = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController || updateToastShown) return;
+      updateToastShown = true;
+      toast("تم تحديث التطبيق بنجاح دون المساس ببياناتك");
+    });
     try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
   }
 
