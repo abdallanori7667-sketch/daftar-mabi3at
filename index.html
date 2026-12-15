@@ -619,9 +619,8 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
     <div class="card" id="set-card-act">
       <h3>التفعيل وفترة التجربة</h3>
       <div id="act-info"></div>
-      <label class="lbl"><span>رقم واتساب صاحب التطبيق (بتوصله رسالة عند كل تفعيل: اسم المحل + الكود + تاريخ التفعيل)</span>
-        <input id="set-owner-wa" inputmode="tel" placeholder="9665xxxxxxxx" aria-label="رقم واتساب صاحب التطبيق لرسائل التفعيل"></label>
-      <p class="dim" style="line-height:1.8">الرقم ده خاص بصاحب التطبيق — رسالة التفعيل بتتبعت له تلقائياً أول ما أي محل يفعّل نسخته. بيتحفظ مع باقي الإعدادات لما تضغط «حفظ الإعدادات» تحت.</p>
+      <a class="btn-main btn-block" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;font-weight:700;border-radius:8px;padding:9px 14px" href="https://docs.google.com/forms/d/e/1FAIpQLSdN6Z5jwSuVjI_rTIVJcjLSgNC9e1NV84STXq-SdVudY9RfFg/viewform" target="_blank" rel="noopener">استفسار أو مساعدة</a>
+  <p class="dim" style="line-height:1.8;margin-top:8px">عندك سؤال أو مشكلة في التطبيق؟ ابعته من الزر ده وبيوصلك الرد.</p>
     </div>
 
     <div class="card" id="set-card-shop">
@@ -4525,7 +4524,7 @@ function renderAll() {
   $("set-shop-type").value = S.settings.shopType || "";
   $("set-acc").value = S.settings.bankAcc;
   $("set-wa").value = S.settings.whatsapp || "";
-  $("set-owner-wa").value = S.settings.ownerWa || OWNER_WA_DEFAULT;
+  if ($("set-owner-wa")) $("set-owner-wa").value = S.settings.ownerWa || OWNER_WA_DEFAULT;
   $("set-paper").value = S.settings.paperSize || "a4";
   $("set-currency").value = S.settings.currency || "";
   $("set-sec-cur").value = S.settings.secCurrency || "";
@@ -4823,7 +4822,7 @@ function renderAll() {
     S.settings.secCurrency = $("set-sec-cur").value.trim().toUpperCase();
     var sr = parseNum($("set-sec-rate").value);
     S.settings.secRate = (isFinite(sr) && sr > 0) ? round2(sr) : 0;
-    S.settings.ownerWa = $("set-owner-wa").value.replace(/[^0-9]/g, "") || OWNER_WA_DEFAULT;
+    if ($("set-owner-wa")) S.settings.ownerWa = $("set-owner-wa").value.replace(/[^0-9]/g, "") || OWNER_WA_DEFAULT;
     saveTelegramSettings(); /* إعدادات تيليجرام بتتحفظ مع باقي الإعدادات */
     saveDriveSettings(); /* تبديل Drive بيتتحفظ مع باقي الإعدادات */
     setSettingsMsg("تم حفظ الإعدادات");
@@ -5319,7 +5318,7 @@ function renderAll() {
       $("set-sec-cur").value = S.settings.secCurrency || "";
       $("set-sec-rate").value = S.settings.secRate > 0 ? S.settings.secRate : "";
       $("set-acc").value = S.settings.bankAcc;
-      $("set-owner-wa").value = S.settings.ownerWa || OWNER_WA_DEFAULT;
+      if ($("set-owner-wa")) $("set-owner-wa").value = S.settings.ownerWa || OWNER_WA_DEFAULT;
       refreshGate();
       cart = []; editingId = null; resetProductForm();
       migrateLegacyImages().then(function () {
