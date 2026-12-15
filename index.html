@@ -343,7 +343,9 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
           <p class="dim" style="line-height:1.8">حالة وصول التحويل بتتسجل «غير مؤكد» دايماً وقت البيع — التأكيد بيتم بس من صاحب المحل في سجل الفواتير بعد مطابقة الإيداع مع حساب الاستلام اللي وصله فعلياً.</p>
         </div>
         <div id="p-credit-box" hidden>
-          <input id="p-customer" class="mb" placeholder="اسم العميل (مطلوب)" aria-label="اسم العميل">
+          <input id="p-customer" class="mb" list="cust-list" placeholder="اسم العميل (مطلوب)" aria-label="اسم العميل">
+          <datalist id="cust-list"></datalist>
+          <input id="p-customer-phone" class="mb" inputmode="tel" placeholder="رقم تلفون العميل (اختياري — لتذكير الدين واتساب)" aria-label="رقم تلفون العميل">
           <label class="lbl"><span>دفعة مقدمة كاش (تقبل الأرقام العربية)</span>
             <input id="p-paid" class="num" inputmode="decimal" placeholder="0" aria-label="دفعة مقدمة كاش"></label>
         </div>
@@ -440,6 +442,19 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <div id="s-list"></div>
     </div>
 
+    <div class="card owner-only" id="s-card-damage">
+      <h3>تلف / هالك</h3>
+      <p class="dim">سجّل اللي انكسر أو فسد: بيتنقص من المخزون، وقيمته بالتكلفة بتظهر خسارة في تقرير اليوم والفترة.</p>
+      <label class="lbl"><span>الصنف</span><select id="dm-prod" aria-label="الصنف التالف"></select></label>
+      <div class="row2 mb">
+        <input id="dm-qty" class="num" inputmode="decimal" placeholder="الكمية" aria-label="كمية التالف">
+        <input id="dm-reason" placeholder="السبب (انكسر / فسد / انتهت صلاحيته)" aria-label="سبب التلف">
+      </div>
+      <button type="button" class="btn-main btn-block" id="dm-add">تسجيل التلف</button>
+      <p id="dm-msg" class="dim" role="status" hidden></p>
+      <div id="dm-list" style="margin-top:6px"></div>
+    </div>
+
     <div class="card" id="s-card-quick">
       <h3>إدخال سريع — عدة أصناف دفعة واحدة</h3>
       <p class="dim">اكتب كل صنف في سطر (الاسم، الكود، الكمية، سعر البيع، التكلفة) وبعدين اعتمد الكل مرة واحدة. الكميات والأسعار تقبل الكسور العشرية. ولما يكون القسم صيدلية بيظهر حقل تاريخ انتهاء اختياري لكل صنف.</p>
@@ -492,6 +507,28 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <div id="r-stats"></div>
       <button type="button" class="btn-main btn-block" id="r-summary" style="margin-top:8px">إرسال الملخص لواتساب</button>
       <button type="button" class="btn-ghost btn-block" id="r-export-sales" style="margin-top:8px">تصدير المبيعات Excel/CSV (كل الفواتير)</button>
+    </div>
+
+    <div class="card owner-only" id="r-card-period">
+      <h3>تقرير فترة (أسبوع / شهر / من-إلى)</h3>
+      <div class="row2 mb">
+        <label class="lbl"><span>من تاريخ</span><input type="date" id="rp-from" aria-label="من تاريخ"></label>
+        <label class="lbl"><span>إلى تاريخ</span><input type="date" id="rp-to" aria-label="إلى تاريخ"></label>
+      </div>
+      <button type="button" class="btn-main btn-block" id="rp-btn">عرض تقرير الفترة</button>
+      <div id="rp-stats" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card owner-only" id="r-card-customers">
+      <h3>سجل العملاء</h3>
+      <p class="dim">سجّل العميل برقم تلفونه مرة واحدة، واسمه يظهر لك وانت بتكتب في البيع الآجل، وتذكير الدين بالواتساب يروح لرقمه على طول.</p>
+      <div class="row2 mb">
+        <input id="cu-name" placeholder="اسم العميل" aria-label="اسم العميل في السجل">
+        <input id="cu-phone" inputmode="tel" placeholder="رقم التلفون" aria-label="رقم تلفون العميل في السجل">
+      </div>
+      <button type="button" class="btn-main btn-block" id="cu-add">إضافة / تحديث عميل</button>
+      <p id="cu-msg" class="dim" role="status" hidden></p>
+      <div id="cu-list" style="margin-top:6px"></div>
     </div>
 
     <div class="card owner-only" id="r-card-exp">
@@ -619,8 +656,8 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
     <div class="card" id="set-card-act">
       <h3>التفعيل وفترة التجربة</h3>
       <div id="act-info"></div>
-      <a class="btn-main btn-block" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none;font-weight:700;border-radius:8px;padding:9px 14px" href="https://docs.google.com/forms/d/e/1FAIpQLSdN6Z5jwSuVjI_rTIVJcjLSgNC9e1NV84STXq-SdVudY9RfFg/viewform" target="_blank" rel="noopener">استفسار أو مساعدة</a>
-  <p class="dim" style="line-height:1.8;margin-top:8px">عندك سؤال أو مشكلة في التطبيق؟ ابعته من الزر ده وبيوصلك الرد.</p>
+      <a class="btn-main btn-block" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="https://docs.google.com/forms/d/e/1FAIpQLSdN6Z5jwSuVjI_rTIVJcjLSgNC9e1NV84STXq-SdVudY9RfFg/viewform" target="_blank" rel="noopener">استفسار أو مساعدة</a>
+      <p class="dim" style="line-height:1.8">عندك سؤال أو مشكلة في التطبيق؟ ابعته من الزر ده وبيوصلك الرد.</p>
     </div>
 
     <div class="card" id="set-card-shop">
@@ -1038,7 +1075,7 @@ function parseNum(raw) {
 }
 
 function emptyState() {
-  return { products: [], invoices: [], debts: [], expenses: [], purchases: [], closedMonths: [],
+  return { products: [], invoices: [], debts: [], expenses: [], purchases: [], closedMonths: [], customers: [], damages: [],
     activation: null, usedCodes: {}, lastBackupAt: null, lastDriveBackupAt: null,
     drawer: { date: "", opening: 0, withdrawals: [] },
     settings: { shopName: "", shopType: "", bankAcc: "", accounts: [], nextInvoice: 1, lowStockLimit: 3, ownerPin: "", recoveryCode: "", whatsapp: "", ownerWa: OWNER_WA_DEFAULT, paperSize: "a4", currency: "", secCurrency: "", secRate: 0, tgBotToken: "", tgChatId: "", tgAutoBackup: false, driveAutoBackup: false } };
@@ -1082,6 +1119,15 @@ function normalizeState(d) {
   });
   s.expenses = (d.expenses || []).map(function (x) {
     return { id: x.id, label: x.label || "", amount: round2(x.amount), createdAt: x.createdAt || x.id || Date.now() };
+  });
+  /* سجل العملاء بالتلفون (إضافي): محلات قديمة بتبدأ فاضية، والاسم الحر في الفواتير يفضل شغال */
+  s.customers = (d.customers || []).filter(function (c) { return c && c.name; }).map(function (c) {
+    return { id: c.id || 0, name: String(c.name).trim(), phone: String(c.phone || "").trim() };
+  });
+  /* سجل التلف/الهالك (إضافي): صنف + كمية + سبب + قيمة الخسارة بالتكلفة وقت التسجيل */
+  s.damages = (d.damages || []).map(function (x) {
+    return { id: x.id, productId: x.productId == null ? null : x.productId, name: x.name || "",
+      qty: round2(x.qty), reason: x.reason || "", loss: round2(x.loss), createdAt: x.createdAt || x.id || Date.now() };
   });
   s.purchases = (d.purchases || []).map(function (x) {
     return { id: x.id, supplier: x.supplier || "", details: x.details || "",
@@ -2044,7 +2090,7 @@ async function saveInvoiceInner(how) {
   var snap = JSON.stringify(S);
   var cartSnap = cart.slice();
   var fieldSnap = { ref: $("p-ref").value, sender: $("p-sender").value, mix: $("p-mix-cash").value,
-    cust: $("p-customer").value, paid: $("p-paid").value, disc: $("p-discount").value, cf: cfVals };
+    cust: $("p-customer").value, custPhone: $("p-customer-phone").value, paid: $("p-paid").value, disc: $("p-discount").value, cf: cfVals };
   S.settings.nextInvoice++;
   S.invoices.push(inv);
   if (type !== "quote") {
@@ -2057,11 +2103,14 @@ async function saveInvoiceInner(how) {
   if (type === "sale" && creditAmt > 0) {
     S.debts.push({ id: uid(), customer: customer, remaining: creditAmt, invoiceId: inv.id });
   }
+  if (type === "sale" && pay === "credit" && customer) {
+    upsertCustomer(customer, $("p-customer-phone").value.trim() || cfVals.custPhone);
+  }
   cart = [];
   pendingTransferImg = null;
   $("p-img").value = ""; $("p-img-msg").hidden = true;
   $("p-ref").value = ""; $("p-sender").value = ""; $("p-mix-cash").value = "";
-  $("p-customer").value = ""; $("p-paid").value = ""; $("p-discount").value = "";
+  $("p-customer").value = ""; $("p-customer-phone").value = ""; $("p-paid").value = ""; $("p-discount").value = "";
   CUSTOM_FIELD_KEYS.forEach(function (k) { var el = $("cf-" + k); if (el) el.value = ""; });
   setNotice("");
   if (!store()) {
@@ -2071,7 +2120,7 @@ async function saveInvoiceInner(how) {
     pendingTransferImg = imgData;
     if (imgId) { try { await idbDelete(imgId); } catch (e) {} }
     $("p-ref").value = fieldSnap.ref; $("p-sender").value = fieldSnap.sender; $("p-mix-cash").value = fieldSnap.mix;
-    $("p-customer").value = fieldSnap.cust; $("p-paid").value = fieldSnap.paid; $("p-discount").value = fieldSnap.disc;
+    $("p-customer").value = fieldSnap.cust; $("p-customer-phone").value = fieldSnap.custPhone || ""; $("p-paid").value = fieldSnap.paid; $("p-discount").value = fieldSnap.disc;
     CUSTOM_FIELD_KEYS.forEach(function (k) { var el = $("cf-" + k); if (el) el.value = fieldSnap.cf[k] || ""; });
     renderAll();
     if (imgData) { var pm = $("p-img-msg"); pm.textContent = "صورة الإشعار لسه مرفقة بالفاتورة دي"; pm.hidden = false; }
@@ -2772,19 +2821,137 @@ function computeStats(rows) {
   };
 }
 var currentStats = null;
+/* ---- سجل العملاء بالتلفون ---- */
+function customerByName(name) {
+  name = String(name || "").trim();
+  return (S.customers || []).find(function (c) { return c.name === name; }) || null;
+}
+function upsertCustomer(name, phone) {
+  name = String(name || "").trim(); phone = String(phone || "").trim();
+  if (!name) return;
+  var c = customerByName(name);
+  if (c) { if (phone) c.phone = phone; }
+  else S.customers.push({ id: uid(), name: name, phone: phone });
+}
+function renderCustomers() {
+  var dl = $("cust-list");
+  if (dl) dl.innerHTML = (S.customers || []).map(function (c) {
+    return '<option value="' + esc(c.name) + '">' + esc(c.phone || "") + "</option>";
+  }).join("");
+  var box = $("cu-list"); if (!box) return;
+  var rows = (S.customers || []).slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+  box.innerHTML = rows.length ? rows.map(function (c) {
+    var debt = round2(S.debts.filter(function (d) { return d.customer === c.name; })
+      .reduce(function (a, d) { return a + d.remaining; }, 0));
+    return '<div class="line"><span>' + esc(c.name) + (c.phone ? '<br><span class="dim" dir="ltr">' + esc(c.phone) + "</span>" : "") +
+      (debt > 0 ? '<br><b>عليه ' + money(debt) + "</b>" : "") + '</span>' +
+      '<span class="acts"><button type="button" class="btn-ghost" data-cu-del="' + c.id + '" aria-label="حذف عميل ' + esc(c.name) + '">حذف</button></span></div>';
+  }).join("") : '<p class="dim">لا يوجد عملاء مسجلون بعد.</p>';
+  Array.prototype.forEach.call(box.querySelectorAll("[data-cu-del]"), function (b) {
+    b.onclick = function () {
+      S.customers = S.customers.filter(function (c) { return c.id !== +b.getAttribute("data-cu-del"); });
+      store();
+    };
+  });
+}
+function addCustomer() {
+  var name = $("cu-name").value.trim(), phone = $("cu-phone").value.trim();
+  var msg = $("cu-msg");
+  if (!name) { msg.textContent = "اكتب اسم العميل"; msg.hidden = false; return; }
+  upsertCustomer(name, phone);
+  $("cu-name").value = ""; $("cu-phone").value = "";
+  msg.textContent = "تم حفظ العميل " + name; msg.hidden = false;
+  store();
+}
+/* ---- التلف/الهالك ---- */
+function damageLossBetween(fromKey, toKey) {
+  return round2((S.damages || []).filter(function (x) {
+    var k = dayKey(x.createdAt); return k >= fromKey && k <= toKey;
+  }).reduce(function (a, x) { return a + x.loss; }, 0));
+}
+function renderDamages() {
+  var sel = $("dm-prod"); if (!sel) return;
+  var prev = sel.value;
+  sel.innerHTML = S.products.map(function (pr) {
+    return '<option value="' + pr.id + '">' + esc(pr.name) + " (المخزون " + pr.stock + ")</option>";
+  }).join("");
+  if (prev) sel.value = prev;
+  var rows = (S.damages || []).slice().sort(function (a, b) { return b.id - a.id; }).slice(0, 20);
+  $("dm-list").innerHTML = rows.length ? rows.map(function (x) {
+    return '<div class="line"><span>' + esc(x.name) + " × " + x.qty +
+      (x.reason ? '<br><span class="dim">' + esc(x.reason) + " — " + fmtDT(x.createdAt) + "</span>" : "") +
+      '</span><span class="acts"><b>' + money(x.loss) + '</b>' +
+      '<button type="button" class="btn-ghost" data-dm-del="' + x.id + '" aria-label="إلغاء تسجيل تلف ' + esc(x.name) + '">إلغاء</button></span></div>';
+  }).join("") : '<p class="dim">لا يوجد تلف مسجل.</p>';
+  Array.prototype.forEach.call($("dm-list").querySelectorAll("[data-dm-del]"), function (b) {
+    b.onclick = function () {
+      var x = S.damages.find(function (y) { return y.id === +b.getAttribute("data-dm-del"); });
+      if (x) { var pr = prod(x.productId); if (pr) pr.stock = round2(pr.stock + x.qty); }
+      S.damages = S.damages.filter(function (y) { return y.id !== +b.getAttribute("data-dm-del"); });
+      store();
+    };
+  });
+}
+function addDamage() {
+  var msg = $("dm-msg");
+  var pr = prod(+$("dm-prod").value);
+  var qty = round2(parseNum($("dm-qty").value));
+  var reason = $("dm-reason").value.trim();
+  if (!pr) { msg.textContent = "اختر الصنف الأول"; msg.hidden = false; return; }
+  if (!(qty > 0)) { msg.textContent = "اكتب كمية التالف"; msg.hidden = false; return; }
+  if (qty > pr.stock) { msg.textContent = "الكمية أكبر من المخزون الحالي (" + pr.stock + ")"; msg.hidden = false; return; }
+  pr.stock = round2(pr.stock - qty);
+  S.damages.push({ id: uid(), productId: pr.id, name: pr.name, qty: qty, reason: reason,
+    loss: round2(qty * (pr.costPrice || 0)), createdAt: Date.now() });
+  $("dm-qty").value = ""; $("dm-reason").value = "";
+  msg.textContent = "تم تسجيل تلف " + pr.name + " — الخسارة بالتكلفة " + money(round2(qty * (pr.costPrice || 0)));
+  msg.hidden = false;
+  store();
+}
+/* ---- تقرير الفترة ---- */
+function periodStats(fromKey, toKey) {
+  var rows = S.invoices.filter(function (i) { var k = dayKey(i.createdAt); return k >= fromKey && k <= toKey; });
+  var st = computeStats(rows);
+  st.salesTotal = round2(rows.filter(function (i) { return !i.voided && i.type === "sale"; })
+    .reduce(function (a, i) { return a + i.total; }, 0));
+  st.expensesTotal = round2(S.expenses.filter(function (x) { var k = dayKey(x.createdAt); return k >= fromKey && k <= toKey; })
+    .reduce(function (a, x) { return a + x.amount; }, 0));
+  st.damageLoss = damageLossBetween(fromKey, toKey);
+  st.netProfit = round2(st.profit - st.expensesTotal - st.damageLoss);
+  st.count = rows.filter(function (i) { return !i.voided && i.type === "sale"; }).length;
+  return st;
+}
+function renderPeriod() {
+  var box = $("rp-stats"); if (!box) return;
+  var from = $("rp-from").value, to = $("rp-to").value;
+  if (!from || !to) { box.innerHTML = '<p class="dim">اختر تاريخ البداية والنهاية.</p>'; return; }
+  if (from > to) { var t = from; from = to; to = t; }
+  var st = periodStats(from, to);
+  var lines = [["عدد فواتير البيع", st.count, 1], ["إجمالي المبيعات", st.salesTotal, 0],
+    ["المرتجعات", st.returns, 0], ["صافي المبيعات", st.netSales, 0],
+    ["الربح قبل المصروفات", st.profit, 0], ["المصروفات", st.expensesTotal, 0],
+    ["خسارة التلف/الهالك", st.damageLoss, 0], ["صافي الربح الحقيقي", st.netProfit, 0],
+    ["تحصيل ديون", st.collections, 0], ["آجل جديد", st.credit, 0]];
+  box.innerHTML = lines.map(function (kv) {
+    return '<div class="line"><span' + (kv[0] === "صافي الربح الحقيقي" ? ' style="font-weight:700"' : "") + ">" + kv[0] +
+      "</span><b>" + (kv[2] ? kv[1] : money(kv[1])) + "</b></div>";
+  }).join("");
+}
 function renderReports() {
   var date = $("r-date").value || todayKey();
   var day = dayInvoices(date);
   var st = computeStats(day);
   st.expensesTotal = round2(S.expenses.filter(function (x) { return dayKey(x.createdAt) === date; })
     .reduce(function (a, x) { return a + x.amount; }, 0));
-  st.netProfit = round2(st.profit - st.expensesTotal);
+  st.damageLoss = damageLossBetween(date, date);
+  st.netProfit = round2(st.profit - st.expensesTotal - st.damageLoss);
   currentStats = { date: date, stats: st };
   var cashier = isCashier();
   var lines = [["صافي المبيعات", st.netSales, 0], ["الربح", st.profit, 1], ["الكاش في الدرج", st.cashInDrawer, 0],
     ["التحويلات", st.transfers, 0], ["الآجل", st.credit, 0], ["تحصيل ديون", st.collections, 0],
     ["المرتجعات", st.returns, 0], ["تحويلات غير مؤكدة", st.unconfirmed, 0],
-    ["مصروفات اليوم", st.expensesTotal, 1], ["صافي الربح الحقيقي (بعد المصروفات)", st.netProfit, 1]];
+    ["مصروفات اليوم", st.expensesTotal, 1], ["خسارة التلف/الهالك", st.damageLoss, 1],
+    ["صافي الربح الحقيقي (بعد المصروفات والتلف)", st.netProfit, 1]];
   $("r-stats").innerHTML = lines.filter(function (kv) { return !kv[2] || !cashier; }).map(function (kv) {
     var cls = (kv[0] === "تحويلات غير مؤكدة" && kv[1] > 0) ? ' class="warn"' : (kv[2] ? ' style="font-weight:700"' : "");
     return '<div class="line"><span' + cls + ">" + kv[0] + "</span><b>" + money(kv[1]) + "</b></div>";
@@ -2836,7 +3003,12 @@ function renderReports() {
   Array.prototype.forEach.call($("r-debts").querySelectorAll("[data-remind]"), function (b) {
     b.onclick = function () {
       var d = S.debts.find(function (x) { return x.id === +b.getAttribute("data-remind"); });
-      if (d) window.open(waLink("مرحباً " + d.customer + "، تذكير بالمبلغ المتبقي: " + money(d.remaining)), "_blank");
+      if (d) {
+        var cu = customerByName(d.customer);
+        var ph = cu && cu.phone ? toLatinDigits(cu.phone).replace(/[^0-9]/g, "") : "";
+        var txt = "مرحباً " + d.customer + "، تذكير بالمبلغ المتبقي: " + money(d.remaining);
+        window.open(ph ? "https://wa.me/" + ph + "?text=" + encodeURIComponent(txt) : waLink(txt), "_blank");
+      }
     };
   });
 
@@ -2973,6 +3145,7 @@ function statementCustomers() {
     }
   });
   S.debts.forEach(function (d) { if (names.indexOf(d.customer) < 0) names.push(d.customer); });
+  (S.customers || []).forEach(function (c) { if (names.indexOf(c.name) < 0) names.push(c.name); });
   return names;
 }
 function statementData(name) {
@@ -4219,7 +4392,7 @@ function tryActivate() {
   store();
   refreshGate();
   toast("تم تفعيل التطبيق لمحل " + shop + " — أهلاً بيك");
-  reportActivation(shop, code, now); /* إشعار سيرفر عدّاد التفعيلات */
+  reportActivation(shop, code, now); /* إشعار سيرفر عدّاد التفعيلات فقط — بلا رسالة واتساب */
 }
 
 /* ================= حسابات استلام التحويلات ================= */
@@ -4511,6 +4684,9 @@ function renderAll() {
   renderPosList();
   renderCart();
   renderStockList();
+  renderCustomers();
+  renderDamages();
+  renderPeriod();
   renderReports();
   renderPurchases();
   renderDashboard();
@@ -4520,6 +4696,8 @@ function renderAll() {
 (function init() {
   CHANNELS.forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c; $("p-channel").appendChild(o); });
   $("r-date").value = todayKey();
+  $("rp-to").value = todayKey();
+  $("rp-from").value = todayKey().slice(0, 8) + "01";
   $("set-shop").value = S.settings.shopName;
   $("set-shop-type").value = S.settings.shopType || "";
   $("set-acc").value = S.settings.bankAcc;
@@ -4543,6 +4721,13 @@ function renderAll() {
   $("p-pay").addEventListener("change", renderCart);
   $("p-scan-btn").onclick = function () { $("p-scan-file").click(); };
   $("p-scan-file").addEventListener("change", function (e) { onScanFile(e.target.files[0]); e.target.value = ""; });
+  $("p-customer").addEventListener("input", function () {
+    var cu = customerByName($("p-customer").value);
+    if (cu && cu.phone && !$("p-customer-phone").value) $("p-customer-phone").value = cu.phone;
+  });
+  $("rp-btn").onclick = renderPeriod;
+  $("cu-add").onclick = addCustomer;
+  $("dm-add").onclick = addDamage;
   $("p-save-wa").onclick = function () { saveInvoice("wa"); };
   $("p-save-print").onclick = function () { saveInvoice("print"); };
   $("p-discount").addEventListener("input", renderCart);
@@ -4822,7 +5007,7 @@ function renderAll() {
     S.settings.secCurrency = $("set-sec-cur").value.trim().toUpperCase();
     var sr = parseNum($("set-sec-rate").value);
     S.settings.secRate = (isFinite(sr) && sr > 0) ? round2(sr) : 0;
-    if ($("set-owner-wa")) S.settings.ownerWa = $("set-owner-wa").value.replace(/[^0-9]/g, "") || OWNER_WA_DEFAULT;
+    S.settings.ownerWa = ($("set-owner-wa") ? $("set-owner-wa").value.replace(/[^0-9]/g, "") : "") || OWNER_WA_DEFAULT;
     saveTelegramSettings(); /* إعدادات تيليجرام بتتحفظ مع باقي الإعدادات */
     saveDriveSettings(); /* تبديل Drive بيتتحفظ مع باقي الإعدادات */
     setSettingsMsg("تم حفظ الإعدادات");
@@ -5442,12 +5627,16 @@ function renderAll() {
   applyShopTypeDefaults(); /* خانات القسم الافتراضية على مجال المحل من أول فتح */
   refreshGate(); /* لو التطبيق لسه ما اتفعّل، شاشة التفعيل بتقفل كل حاجة لحد إدخال كود صحيح */
   flushActivations(); /* إرسال أي تفعيلات معلّقة من فتحات سابقة بدون إنترنت */
-try {
-  if (S.activation && S.activation.shop && localStorage.getItem("dftr_last_ping") !== new Date().toDateString()) {
-    localStorage.setItem("dftr_last_ping", new Date().toDateString());
-    fetch(ACTIVATION_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ shop: S.activation.shop, code: "ACTIVITY", at: Date.now() }) });
-  }
-} catch (e) {}
+  /* إشارة نشاط يومية بموافقة التفعيل: اسم المحل + الكود + وقت الفتح فقط */
+  try {
+    if (S.activation && S.activation.shop) {
+      var today = new Date().toDateString();
+      if (localStorage.getItem("dftr_last_ping") !== today) {
+        localStorage.setItem("dftr_last_ping", today);
+        fetch(ACTIVATION_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ shop: S.activation.shop, code: "ACTIVITY", at: Date.now() }) }).catch(function () {});
+      }
+    }
+  } catch (e) {}
   flushDriveBackups(); /* نسخة Drive: معلّقة أو مستحقة (24 ساعة) — بس لو التبديل شغّال */
   /* طلب تخزين دائم من المتصفح: بيقلل احتمال حذف بيانات التطبيق تلقائياً
      لما الجهاز يضغط على التخزين. منطق v10: العلم daftar_persist_asked
