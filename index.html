@@ -174,7 +174,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <input id="act-code" placeholder="DFT-XXXX-XXXX" dir="ltr" style="text-align:center;letter-spacing:1px" aria-label="كود التفعيل"></label>
     <p id="act-err" class="err" role="alert" hidden></p>
     <button type="button" class="btn-main btn-block" id="act-btn">تفعيل وفتح التطبيق</button>
-    <p class="dim" style="line-height:1.8;margin-top:10px">بعد التفعيل الناجح بيتسجل تفعيلك تلقائيًا عند صاحب التطبيق.</p>
+    <p class="dim" style="line-height:1.8;margin-top:10px">بالتفعيل انت موافق إن التطبيق يبعت إشارة نشاط بسيطة (اسم المحل ووقت الفتح) لصاحب التطبيق عشان تحسين الخدمة. بيانات مبيعاتك بتفضل على جهازك.</p>
   </div>
 </div>
 
@@ -5442,6 +5442,12 @@ function renderAll() {
   applyShopTypeDefaults(); /* خانات القسم الافتراضية على مجال المحل من أول فتح */
   refreshGate(); /* لو التطبيق لسه ما اتفعّل، شاشة التفعيل بتقفل كل حاجة لحد إدخال كود صحيح */
   flushActivations(); /* إرسال أي تفعيلات معلّقة من فتحات سابقة بدون إنترنت */
+try {
+  if (S.activation && S.activation.shop && localStorage.getItem("dftr_last_ping") !== new Date().toDateString()) {
+    localStorage.setItem("dftr_last_ping", new Date().toDateString());
+    fetch(ACTIVATION_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ shop: S.activation.shop, code: "ACTIVITY", at: Date.now() }) });
+  }
+} catch (e) {}
   flushDriveBackups(); /* نسخة Drive: معلّقة أو مستحقة (24 ساعة) — بس لو التبديل شغّال */
   /* طلب تخزين دائم من المتصفح: بيقلل احتمال حذف بيانات التطبيق تلقائياً
      لما الجهاز يضغط على التخزين. منطق v10: العلم daftar_persist_asked
