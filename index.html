@@ -172,7 +172,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);bo
 main section{opacity:1;animation:dftrFade .22s ease}
 @keyframes dftrFade{from{transform:translateY(6px)}to{transform:none}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
-#bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--surface);
+/* v16: top:auto إلزامية — قاعدة nav العامة فيها top:0، ومع position:fixed
+   وbottom:0 كان الشريط بيتمدد لارتفاع الشاشة كله ويغطي التطبيق أبيض */
+#bottom-nav{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--surface);
   border-top:1px solid var(--border);box-shadow:0 -4px 18px rgba(15,23,42,.10);
   padding-bottom:env(safe-area-inset-bottom,0px)}
 #bottom-nav button{flex:1;background:none;border:0;border-radius:0;color:var(--dim);font-size:12px;font-weight:700;
@@ -783,7 +785,7 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
         </div>
       </div>
       <p id="set-msg" class="dim" role="status" hidden></p>
-      <p class="dim" style="margin-top:8px">إصدار التطبيق: v15</p>
+      <p class="dim" style="margin-top:8px">إصدار التطبيق: v16</p>
     </div>
 
     <div class="card owner-only" id="set-card-close">
