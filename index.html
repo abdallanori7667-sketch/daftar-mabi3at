@@ -174,7 +174,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       <input id="act-code" placeholder="DFT-XXXX-XXXX" dir="ltr" style="text-align:center;letter-spacing:1px" aria-label="كود التفعيل"></label>
     <p id="act-err" class="err" role="alert" hidden></p>
     <button type="button" class="btn-main btn-block" id="act-btn">تفعيل وفتح التطبيق</button>
-    <p class="dim" style="line-height:1.8;margin-top:10px">بعد التفعيل الناجح هتتفتح رسالة واتساب جاهزة لصاحب التطبيق فيها اسم محلك والكود وتاريخ التفعيل — ابعتها عشان يتسجل تفعيلك عنده.</p>
+    <p class="dim" style="line-height:1.8;margin-top:10px">بعد التفعيل الناجح بيتسجل تفعيلك تلقائيًا عند صاحب التطبيق.</p>
   </div>
 </div>
 
@@ -973,7 +973,8 @@ var CODE_SHOP_TYPES = {
   "DFT-2DZD-ENJQ": "بقالة",
   "DFT-3NF2-RZF2": "بقالة",
   "DFT-3ZRW-EZUZ": "سباكة",
-  "DFT-5W5N-E5R9": "قطع غيار"
+  "DFT-5W5N-E5R9": "قطع غيار",
+  "DFT-9KT4-VCKE": "قطع غيار"
 };
 var OWNER_WA_DEFAULT = "966504988106"; /* رقم واتساب صاحب التطبيق لرسائل التفعيل */
 
@@ -4220,10 +4221,6 @@ function tryActivate() {
   refreshGate();
   toast("تم تفعيل التطبيق لمحل " + shop + " — أهلاً بيك");
   reportActivation(shop, code, now); /* إشعار سيرفر عدّاد التفعيلات */
-  /* إشعار صاحب التطبيق بالواتساب: اسم المحل + الكود + تاريخ التفعيل */
-  var num = (S.settings.ownerWa || OWNER_WA_DEFAULT).replace(/[^0-9]/g, "") || OWNER_WA_DEFAULT;
-  var text = "تفعيل جديد لتطبيق دفتر المبيعات\nاسم المحل: " + shop + "\nكود التفعيل: " + code + "\nتاريخ التفعيل: " + fmtDT(now);
-  window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(text), "_blank");
 }
 
 /* ================= حسابات استلام التحويلات ================= */
