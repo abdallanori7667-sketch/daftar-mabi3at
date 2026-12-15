@@ -158,6 +158,35 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
   #print-sheet .receipt-box{border:0;border-radius:0;max-width:520px;margin:0 auto}
   #print-sheet .low-row td{background:#fef3c7}
 }
+
+/* ===== v14: تلميع بصري + تنقّل سفلي بالإبهام + بانر الوضع التجريبي ===== */
+body{--bottom-padding:84px}
+.card,.dash-stat{border:1px solid var(--border);border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.07)}
+button{transition:transform .12s ease,background-color .15s ease,opacity .15s ease;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+input,select,textarea{border-radius:10px;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.22)}
+.btn-main{box-shadow:0 3px 10px rgba(15,118,110,.35)}
+main section{animation:dftrFade .22s ease}
+@keyframes dftrFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+#bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--surface);
+  border-top:1px solid var(--border);box-shadow:0 -4px 18px rgba(15,23,42,.10);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+#bottom-nav button{flex:1;background:none;border:0;border-radius:0;color:var(--dim);font-size:12px;font-weight:700;
+  min-height:62px;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#bottom-nav button .bn-ico{font-size:21px;line-height:1.15}
+#bottom-nav button.on{color:var(--teal);box-shadow:inset 0 3px var(--teal)}
+body.cashier #bottom-nav button[data-go="settings"]{display:none}
+#demo-banner{position:sticky;top:56px;z-index:19;display:flex;align-items:center;gap:10px;
+  background:#fef3c7;color:#92400e;border-bottom:2px solid #f59e0b;padding:9px 12px;font-size:14px;font-weight:700}
+html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
+#demo-banner span{flex:1;line-height:1.6}
+#demo-banner button{background:#92400e;color:#fff;border:0;min-height:40px;padding:7px 14px;flex:none}
+.gate-demo-btn{margin-top:10px;border:2px dashed var(--teal);color:var(--teal);background:transparent;font-size:16px;min-height:52px}
+.gate-start-label{text-align:center;font-weight:800;font-size:16px;margin:14px 0 4px;color:var(--teal)}
+.gate-or{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px;margin:14px 0 0}
+.gate-or:before,.gate-or:after{content:"";flex:1;border-top:1px solid var(--border)}
 </style>
 </head>
 <body>
@@ -173,7 +202,11 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
     <label class="lbl"><span>كود التفعيل</span>
       <input id="act-code" placeholder="DFT-XXXX-XXXX" dir="ltr" style="text-align:center;letter-spacing:1px" aria-label="كود التفعيل"></label>
     <p id="act-err" class="err" role="alert" hidden></p>
+    <p class="gate-start-label">ابدأ متجرك الآن</p>
     <button type="button" class="btn-main btn-block" id="act-btn">تفعيل وفتح التطبيق</button>
+    <div class="gate-or">أو جرّب الأول من غير كود</div>
+    <button type="button" class="btn-ghost btn-block gate-demo-btn" id="demo-btn">▶ تجربة فورية ببيانات جاهزة</button>
+    <p class="dim" style="text-align:center;line-height:1.8;margin:6px 0 0">بيانات تجريبية جاهزة للتجربة بس — ما بتتحفظش وما بتمس بياناتك الحقيقية.</p>
     <p class="dim" style="line-height:1.8;margin-top:10px">بالتفعيل انت موافق إن التطبيق يبعت إشارة نشاط بسيطة (اسم المحل ووقت الفتح) لصاحب التطبيق عشان تحسين الخدمة. بيانات مبيعاتك بتفضل على جهازك.</p>
   </div>
 </div>
@@ -190,6 +223,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
   <div class="appbar-title"><b>دفتر المبيعات</b><span id="app-shop"></span></div>
   <button type="button" id="dash-btn" aria-label="لوحة التحكم">🏠</button>
 </header>
+<div id="demo-banner" hidden role="status"><span>🧪 وضع تجريبي — البيانات دي للتجربة بس وما بتتحفظش</span><button type="button" id="demo-exit">خروج من التجربة</button></div>
 <div id="drawer-overlay" hidden></div>
 <aside id="drawer" aria-label="قائمة التطبيق" hidden>
   <div class="drawer-head">
@@ -784,6 +818,8 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
     </div>
   </section>
 </main>
+<nav id="bottom-nav" aria-label="تنقل سريع"><button type="button" data-go="dashboard" class="on"><span class="bn-ico">🏠</span>الرئيسية</button><button type="button" data-go="pos"><span class="bn-ico">🧾</span>البيع</button><button type="button" data-go="stock"><span class="bn-ico">📦</span>المخزون</button><button type="button" data-go="reports"><span class="bn-ico">📊</span>التقارير</button><button type="button" data-go="settings"><span class="bn-ico">⚙️</span>الإعدادات</button></nav>
+
 
 <!-- إيصال -->
 <div id="receipt-modal" class="overlay" hidden role="dialog" aria-modal="true" aria-label="الإيصال">
@@ -809,7 +845,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
       </div>
     </div>
     <div class="row2" style="margin-top:12px">
-      <button type="button" class="btn-main" id="rc-wa">واتساب</button>
+      <button type="button" class="btn-main" id="rc-wa">مشاركة / واتساب</button>
       <button type="button" class="btn-main" id="rc-pdf">PDF للمشاركة</button>
       <button type="button" class="btn-ghost" id="rc-print">طباعة</button>
       <button type="button" class="btn-ghost" id="rc-close">إغلاق</button>
@@ -1232,6 +1268,12 @@ function loadState() {
   return emptyState();
 }
 var S = loadState();
+/* ===== الوضع التجريبي (v14): حالة في الذاكرة بس، معزولة تماماً عن بيانات المحل =====
+   DEMO=true يعني: الحفظ no-op، لا عدّاد تفعيل، لا إشارة نشاط، لا نسخ احتياطي/استعادة/
+   تيليجرام/Drive، لا كتابة صور في IndexedDB. الحالة الحقيقية محفوظة في REAL_S وترجع زي ما هي عند الخروج. */
+var DEMO = false;
+var REAL_S = null;
+function demoBlock(what) { if (DEMO) { toast("وضع تجريبي — " + what + " مقفول هنا، فعّل التطبيق عشان تستخدمه ببياناتك"); return true; } return false; }
 
 /* ============ صور إشعارات التحويل في IndexedDB ============
    الصور ما بتتحفظش في localStorage (حده حوالي 5 ميغابايت ويمتلئ بسرعة) —
@@ -1248,6 +1290,7 @@ function idbOpen() {
   });
 }
 function idbPut(id, data) {
+  if (DEMO) return Promise.resolve(); /* تجريبي: لا كتابة صور على الجهاز */
   return idbOpen().then(function (db) {
     return new Promise(function (res, rej) {
       var tx = db.transaction("images", "readwrite");
@@ -1268,6 +1311,7 @@ function idbGet(id) {
   }).catch(function () { return null; });
 }
 function idbDelete(id) {
+  if (DEMO) return Promise.resolve(); /* تجريبي: لا حذف صور حقيقية أبداً */
   return idbOpen().then(function (db) {
     return new Promise(function (res, rej) {
       var tx = db.transaction("images", "readwrite");
@@ -1317,6 +1361,7 @@ function idbAllKeys() {
    - لو فواتير الحالة فاضية بنتخطى التنظيف: فشل تحميل الحالة بيرجّع حالة
      فاضية، ولو نظّفنا على أساسها حتتمسح كل الصور وهي بتاعة فواتير حقيقية */
 function cleanupOrphanImages() {
+  if (DEMO) return Promise.resolve(0); /* تجريبي: صور المحل الحقيقية ما تتمسش */
   if (!S.invoices.length) return Promise.resolve(0);
   if (typeof savingInvoice !== "undefined" && savingInvoice) return Promise.resolve(0);
   return idbAllKeys().then(function (keys) {
@@ -1339,6 +1384,7 @@ function cleanupOrphanImages() {
 /* ترحيل تلقائي: أي صورة base64 قديمة محفوظة أصلاً داخل localStorage بتتنقل
    لـ IndexedDB وتتشال من localStorage لتحرير المساحة، والفاتورة تفضل تعرضها */
 function migrateLegacyImages() {
+  if (DEMO) return Promise.resolve(false);
   var legacy = S.invoices.filter(function (i) {
     return i.transferImg && typeof i.transferImg === "string" && i.transferImg.indexOf("data:") === 0;
   });
@@ -1363,6 +1409,7 @@ function migrateLegacyImages() {
 
 /* ============ الحفظ في localStorage + تحذير الامتلاء ============ */
 function persistState() {
+  if (DEMO) return true; /* تجريبي: الحفظ في الذاكرة بس — LocalStorage الحقيقي ما يتلمسش */
   try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
   catch (e) { return false; }
 }
@@ -1380,6 +1427,7 @@ function showStorageWarning() {
 var IMG_WARN_BYTES = 100 * 1024 * 1024; /* 100 ميغابايت تقريباً */
 var IMG_WARN_COUNT = 1000;
 function checkStorageUsage() {
+  if (DEMO) return;
   var el = $("storage-warn");
   if (!el || !el.hidden) return;
   try {
@@ -1482,6 +1530,7 @@ var PENDING_ACT_KEY = "dftr_pending_activations";
 /* يسجّل التفعيل في قائمة انتظار محلية ثم يحاول إرساله للسيرفر.
    لا يمنع فتح التطبيق أبدًا: لو ما في إنترنت يبقى في القائمة ويُعاد إرساله عند الفتح التالي. */
 function reportActivation(shop, code, at) {
+  if (DEMO) return; /* تجريبي: عدّاد التفعيل ما يتحركش */
   try {
     var pending = JSON.parse(localStorage.getItem(PENDING_ACT_KEY) || "[]");
     pending.push({ shop: shop, code: code, at: at });
@@ -1491,6 +1540,7 @@ function reportActivation(shop, code, at) {
 }
 
 function flushActivations() {
+  if (DEMO) return;
   var pending;
   try { pending = JSON.parse(localStorage.getItem(PENDING_ACT_KEY) || "[]"); } catch (e) { return; }
   if (!pending.length) return;
@@ -1512,6 +1562,21 @@ function flushActivations() {
 }
 
 function waLink(text) { return "https://wa.me/?text=" + encodeURIComponent(text); }
+/* مشاركة الإيصال (v14): Web Share API لو متاحة (قائمة مشاركة النظام)،
+   وإلا نفس رابط واتساب القديم بالضبط. إلغاء المستخدم للمشاركة ما بيفتحش واتساب غصب عنه */
+function shareReceiptText(inv) {
+  var text = receiptText(inv);
+  if (navigator.share) {
+    navigator.share({ title: (S.settings.shopName || "دفتر المبيعات") + " — فاتورة " + inv.number, text: text })
+      .catch(function (e) {
+        if (e && e.name === "AbortError") return; /* المستخدم قفل قائمة المشاركة بنفسه */
+        window.open(waLink(text), "_blank");
+      });
+  } else {
+    window.open(waLink(text), "_blank");
+  }
+}
+
 
 function receiptText(inv) {
   var lines = [];
@@ -1629,6 +1694,9 @@ function goTo(tab, card, invType) {
     if (pt && pt.value !== invType) { pt.value = invType; pt.dispatchEvent(new Event("change")); }
   }
   setActiveMenu(tab, card);
+  Array.prototype.forEach.call(document.querySelectorAll("#bottom-nav button"), function (b) {
+    b.classList.toggle("on", b.dataset.go === tab);
+  });
   if (card) {
     setTimeout(function () {
       var el = document.getElementById(card);
@@ -2131,7 +2199,7 @@ async function saveInvoiceInner(how) {
   toast("اتحفظت الفاتورة رقم " + inv.number);
   /* نافذة الإيصال الملون بتتفتح تلقائياً بعد أي حفظ — ومنها الواتساب والطباعة وPDF */
   openReceipt(inv.id);
-  if (how === "wa") window.open(waLink(receiptText(inv)), "_blank");
+  if (how === "wa") shareReceiptText(inv);
 }
 </script>
 
@@ -3685,6 +3753,7 @@ function buildBackupParts(full) {
 }
 /* التنزيل المحلي للنسخة (نفس الأجزاء اللي بيبنيها buildBackupParts) */
 function downloadBackup(full) {
+  if (DEMO) { demoBlock("النسخ الاحتياطي"); return Promise.resolve(false); }
   return buildBackupParts(full).then(function (parts) {
     var blob = new Blob(parts, { type: "application/json" });
     if (full) {
@@ -3814,6 +3883,7 @@ function streamBackupImages(f, currentIds, writtenIds, total, onProgress) {
   return step();
 }
 function sendBackupWa() {
+  if (demoBlock("إرسال النسخة الاحتياطية")) return;
   /* مسار مبسّط (v12): النسخة بلا صور فتجهيزها فوري تقريباً — ما عادتش في
      حاجة لنافذة الانتظار اللي كانت بتتفتح في v10/v11 عشان تستنى قراءة
      الصور من IndexedDB. بننزّل النسخة وبعدين بنحاول نفتح واتساب، ولو
@@ -3849,6 +3919,7 @@ function saveTelegramSettings() {
    عند أي فشل (توكن غلط، مفيش إنترنت، البوت محظور) من غير ما يرمي استثناء،
    فالمتصل ما بيحتاجش catch والتنزيل المحلي ما بيتأثرش أبداً */
 function tgSendBackup(blob, full) {
+  if (DEMO) return Promise.resolve(false);
   var tok = (S.settings.tgBotToken || "").trim();
   var chat = (S.settings.tgChatId || "").trim();
   if (!S.settings.tgAutoBackup || !tok || !chat) return Promise.resolve(false);
@@ -3889,6 +3960,7 @@ function updateDriveBackupStatus() {
 /* بيحط علامة في قائمة الانتظار (نسخة واحدة معلّقة تكفي — النسخة لقطة كاملة
    للحالة الحالية، فالمحتوى بيتبني طازة وقت الإرسال مش وقت التقييد) */
 function queueDriveBackup() {
+  if (DEMO) return;
   try {
     var pending = JSON.parse(localStorage.getItem(PENDING_BACKUP_KEY) || "[]");
     if (!pending.length) {
@@ -3901,6 +3973,7 @@ function queueDriveBackup() {
    ويبعتها لمستقبل Drive. بيرجع Promise<boolean>: true لو اتبعت، false لو
    فشل (بيبقى في القائمة للفتح التالي). ما بيبعتش حاجة أبداً لو التبديل مقفول. */
 function driveSendBackup() {
+  if (DEMO) return Promise.resolve(false);
   if (!S.settings.driveAutoBackup) return Promise.resolve(false);
   return buildBackupParts(false).then(function (parts) {
     return new Blob(parts, { type: "application/json" }).text();
@@ -3927,6 +4000,7 @@ function driveSendBackup() {
 /* بيتنده عند الفتح: لو التبديل شغّال وفي نسخة معلّقة أو عدّى 24 ساعة من آخر
    إرسال ناجح، بيبعت نسخة طازة. غير كده ما بيعملش حاجة. */
 function flushDriveBackups() {
+  if (DEMO) return;
   if (!S.settings.driveAutoBackup) return;
   var pending = [];
   try { pending = JSON.parse(localStorage.getItem(PENDING_BACKUP_KEY) || "[]"); } catch (e) { pending = []; }
@@ -4340,6 +4414,130 @@ function applyLockBar() {
   if (c && (!$("tab-purchases").hidden || !$("tab-settings").hidden)) btns[0].click();
 }
 
+
+/* ================= الوضع التجريبي ببيانات جاهزة (v14) =================
+   بيانات بقالة سودانية واقعية في الذاكرة بس. الدخول بيحفظ مرجع الحالة
+   الحقيقية في REAL_S وبيبدّل S، والخروج بيرجعها زي ما هي بالحرف.
+   كل مسارات الحفظ/الشبكة محروسة بـ DEMO فوق، فالتجربة ما بتكتبش
+   أي مفتاح LocalStorage ولا بتحرك عدّاد التفعيل ولا إشارة النشاط. */
+function buildDemoState() {
+  var now = Date.now(), H = 3600000, D = 24 * H;
+  var P = [
+    [1, "سكر 1 كيلو", "بقالة", 2800, 2300, 48, "كيلو"],
+    [2, "زيت فول سوداني 1 لتر", "بقالة", 6500, 5400, 26, "قارورة"],
+    [3, "دقيق قمح 1 كيلو", "بقالة", 2200, 1800, 60, "كيلو"],
+    [4, "أرز 1 كيلو", "بقالة", 3500, 2900, 35, "كيلو"],
+    [5, "شاي أحمر 250غ", "بقالة", 4000, 3200, 18, "علبة"],
+    [6, "بن مطحون 250غ", "بقالة", 5500, 4400, 2, "علبة"],
+    [7, "لبن بودرة 400غ", "بقالة", 9000, 7600, 14, "علبة"],
+    [8, "عدس أصفر 1 كيلو", "بقالة", 3200, 2600, 22, "كيلو"],
+    [9, "فول مصري 1 كيلو", "بقالة", 3000, 2400, 30, "كيلو"],
+    [10, "صابون غسيل", "بقالة", 1500, 1100, 40, "حبة"],
+    [11, "معجون طماطم علبة", "بقالة", 1800, 1400, 1, "علبة"],
+    [12, "عصير بودرة ظرف", "بقالة", 500, 350, 120, "ظرف"]
+  ].map(function (r) {
+    return { id: r[0], name: r[1], category: r[2], price: r[3], costPrice: r[4], stock: r[5], unit: r[6] };
+  });
+  function item(pid, qty) {
+    var pr = P[pid - 1];
+    return { productId: pid, name: pr.name, price: pr.price, costPrice: pr.costPrice, qty: qty, sq: qty };
+  }
+  function inv(id, number, type, items, cash, bank, credit, customer, at, extra) {
+    var total = items.reduce(function (a, it) { return a + it.price * it.qty; }, 0);
+    var profit = items.reduce(function (a, it) { return a + (it.price - it.costPrice) * it.qty; }, 0);
+    var o = { id: id, number: number, type: type, items: items, total: total, discount: 0,
+      cashAmt: cash, bankAmt: bank, creditAmt: credit, profit: type === "sale" ? profit : 0,
+      customer: customer || null, createdAt: at, confirmed: bank > 0 ? true : null,
+      transferApp: bank > 0 ? "تحويل بنكي" : null, recvAccount: bank > 0 ? "بنكك — 1234567" : null };
+    if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
+  var invoices = [
+    inv(101, 1, "sale", [item(1, 2), item(10, 1)], 7100, 0, 0, null, now - 2 * D),
+    inv(102, 2, "sale", [item(2, 1), item(3, 3)], 0, 13100, 0, null, now - 2 * D + 3 * H),
+    inv(103, 3, "sale", [item(7, 1), item(5, 1), item(12, 4)], 5000, 0, 10000, "أحمد محمد", now - D, { debtId: 201 }),
+    inv(104, 4, "sale", [item(4, 2), item(8, 1)], 10200, 0, 0, null, now - D + 4 * H),
+    inv(105, 5, "sale", [item(1, 1), item(9, 2), item(11, 2)], 0, 12400, 0, null, now - 5 * H),
+    inv(106, 6, "sale", [item(6, 1), item(12, 10)], 4000, 0, 6500, "فاطمة علي", now - 3 * H, { debtId: 202 }),
+    inv(107, 7, "sale", [item(2, 2)], 13000, 0, 0, null, now - H)
+  ];
+  return normalizeState({
+    products: P, invoices: invoices,
+    debts: [
+      { id: 201, customer: "أحمد محمد", remaining: 10000, invoiceId: 103 },
+      { id: 202, customer: "فاطمة علي", remaining: 6500, invoiceId: 106 }
+    ],
+    customers: [
+      { id: 301, name: "أحمد محمد", phone: "0912345678" },
+      { id: 302, name: "فاطمة علي", phone: "0998765432" }
+    ],
+    expenses: [
+      { id: 401, label: "ترحيل بضاعة", amount: 3000, createdAt: now - D },
+      { id: 402, label: "أكياس تعبئة", amount: 1200, createdAt: now - 4 * H }
+    ],
+    damages: [
+      { id: 501, productId: 11, name: "معجون طماطم علبة", qty: 2, reason: "علبة منتفخة", loss: 2800, createdAt: now - D }
+    ],
+    purchases: [
+      { id: 601, supplier: "مخازن النيل للجملة", details: "سكر وزيت ودقيق", total: 185000, paid: 120000, createdAt: now - 3 * D, items: [] }
+    ],
+    drawer: { date: todayKey(), opening: 50000, withdrawals: [] },
+    settings: { shopName: "بقالة النور (تجريبي)", shopType: "بقالة", currency: "جنيه",
+      bankAcc: "بنكك — 1234567", nextInvoice: 8, lowStockLimit: 3,
+      accounts: [{ id: 1, bank: "بنكك", number: "1234567" }] },
+    activation: null, usedCodes: {}
+  });
+}
+function syncSettingsForm() {
+  /* خانات الإعدادات بتتعرض من S الحالية — بعد تبديل تجريبي/حقيقي لازم تتزامن
+     عشان ما تعرضش قيم الحالة التانية (حفظها في التجريبي ما بيتحفظش أصلاً) */
+  $("set-shop").value = S.settings.shopName;
+  $("set-shop-type").value = S.settings.shopType || "";
+  $("set-acc").value = S.settings.bankAcc;
+  $("set-wa").value = S.settings.whatsapp || "";
+  $("set-paper").value = S.settings.paperSize || "a4";
+  $("set-currency").value = S.settings.currency || "";
+  $("set-sec-cur").value = S.settings.secCurrency || "";
+  $("set-sec-rate").value = S.settings.secRate > 0 ? S.settings.secRate : "";
+  $("set-pin").value = S.settings.ownerPin || "";
+  $("set-tg-token").value = S.settings.tgBotToken || "";
+  $("set-tg-chat").value = S.settings.tgChatId || "";
+  $("set-tg-auto").checked = !!S.settings.tgAutoBackup;
+  $("set-drive-auto").checked = !!S.settings.driveAutoBackup;
+}
+function enterDemo() {
+  if (DEMO) return;
+  REAL_S = S;
+  DEMO = true;
+  S = buildDemoState();
+  cart = [];
+  ownerUnlocked = false;
+  $("demo-banner").hidden = false;
+  document.body.classList.add("demo");
+  syncSettingsForm();
+  applyShopTypeDefaults();
+  renderAll();
+  refreshGate();
+  goTo("dashboard");
+  toast("وضع تجريبي — جرّب براحتك، بياناتك الحقيقية ما بتتلمسش");
+}
+function exitDemo() {
+  if (!DEMO) return;
+  S = REAL_S;
+  REAL_S = null;
+  DEMO = false;
+  cart = [];
+  ownerUnlocked = false;
+  $("demo-banner").hidden = true;
+  document.body.classList.remove("demo");
+  syncSettingsForm();
+  applyShopTypeDefaults();
+  renderAll();
+  refreshGate(); /* غير المفعّل بيرجع لشاشة التفعيل، والمفعّل بيرجع لبياناته */
+  goTo("dashboard");
+  toast("خرجت من الوضع التجريبي");
+}
+
 /* ================= تفعيل التطبيق بكود مربوط باسم المحل ================= */
 function normalizeActCode(raw) {
   var t = toLatinDigits(raw).toUpperCase().replace(/[\s\-_]/g, "");
@@ -4352,6 +4550,7 @@ function isActivated() {
 function renderActInfo() {
   var el = $("act-info");
   if (!el) return;
+  if (DEMO) { el.innerHTML = '<p class="dim">وضع تجريبي — التفعيل الحقيقي بيتم من شاشة التفعيل بعد الخروج من التجربة.</p>'; return; }
   var a = S.activation;
   if (!a) { el.innerHTML = '<p class="dim">التطبيق لسه ما اتفعّل على الجهاز ده.</p>'; return; }
   el.innerHTML =
@@ -4362,10 +4561,11 @@ function renderActInfo() {
     '<p class="dim" style="line-height:1.8">فترة التجربة بدأت من تاريخ التفعيل — مدتها لسه ما اتحددت، والتطبيق مش هيتقفل بانتهائها حالياً.</p>';
 }
 function refreshGate() {
-  $("activation-gate").hidden = isActivated();
+  $("activation-gate").hidden = DEMO || isActivated(); /* التجريبي بيفتح من غير كود، والتفعيل الحقيقي ما بيتغيرش */
   renderActInfo();
 }
 function tryActivate() {
+  if (DEMO) return; /* التفعيل الحقيقي بره الوضع التجريبي بس */
   var shop = $("act-shop").value.trim();
   var code = normalizeActCode($("act-code").value);
   var err = $("act-err");
@@ -4982,7 +5182,7 @@ function renderAll() {
   $("rc-pdf").onclick = shareReceiptPdf;
   $("rc-wa").onclick = function () {
     var inv = S.invoices.find(function (i) { return i.id === currentReceiptId; });
-    if (inv) window.open(waLink(receiptText(inv)), "_blank");
+    if (inv) shareReceiptText(inv);
   };
   $("rc-shop-save").onclick = function () {
     var name = $("rc-shop-name").value.trim();
@@ -5015,6 +5215,12 @@ function renderAll() {
   };
   /* شاشة التفعيل */
   $("act-btn").onclick = tryActivate;
+  $("demo-btn").onclick = enterDemo;
+  $("demo-exit").onclick = exitDemo;
+  /* التنقل السفلي بالإبهام (v14): نفس goTo بتاعة القائمة الجانبية، وحالة نشطة متزامنة */
+  Array.prototype.forEach.call(document.querySelectorAll("#bottom-nav button"), function (b) {
+    b.onclick = function () { goTo(b.dataset.go); };
+  });
   $("act-code").addEventListener("keydown", function (e) { if (e.key === "Enter") tryActivate(); });
   $("act-shop").addEventListener("keydown", function (e) { if (e.key === "Enter") tryActivate(); });
   $("set-backup").onclick = function () {
@@ -5031,6 +5237,7 @@ function renderAll() {
     store();
   };
   $("set-tg-test").onclick = function () {
+    if (demoBlock("إرسال تيليجرام")) return;
     var tok = $("set-tg-token").value.trim();
     var chat = $("set-tg-chat").value.trim();
     if (!tok || !chat) { setTgMsg("اكتب توكن البوت ورقم المحادثة الأول، وبعدين جرّب الإرسال"); return; }
@@ -5346,6 +5553,7 @@ function renderAll() {
   };
   $("set-restore").addEventListener("change", function (e) {
     var f = e.target.files[0]; e.target.value = "";
+    if (demoBlock("استعادة النسخة الاحتياطية")) return; /* تجريبي: بيانات المحل الحقيقية ما تتستبدلش */
     if (!f) return;
     pendingRestore = null; pendingRestoreFile = null; pendingRestoreFormat = null; pendingRestoreImages = 0;
     $("set-restore-confirm").hidden = true;
@@ -5394,7 +5602,7 @@ function renderAll() {
     }).catch(function () { setSettingsMsg("ملف النسخة غير صالح"); });
   });
   $("set-restore-yes").onclick = function () {
-    if (!pendingRestore) return;
+    if (DEMO || !pendingRestore) return;
     var restored = pendingRestore; pendingRestore = null;
     var restoreFile = pendingRestoreFile, restoreFormat = pendingRestoreFormat, restoreImageTotal = pendingRestoreImages;
     pendingRestoreFile = null; pendingRestoreFormat = null; pendingRestoreImages = 0;
@@ -5586,6 +5794,7 @@ function renderAll() {
       toast("اتعملت نسخة احتياطية تلقائية واتنزّلت على جهازك");
     }
     function checkAutoBackup() {
+      if (DEMO) return; /* تجريبي: لا نسخة تلقائية ولا علامة يوم */
       var last = lastDay();
       if (last === todayKey()) return;
       var h = new Date().getHours();
@@ -5640,7 +5849,7 @@ function renderAll() {
   flushActivations(); /* إرسال أي تفعيلات معلّقة من فتحات سابقة بدون إنترنت */
   /* إشارة نشاط يومية بموافقة التفعيل: اسم المحل + الكود + وقت الفتح فقط */
   try {
-    if (S.activation && S.activation.shop) {
+    if (!DEMO && S.activation && S.activation.shop) {
       var today = new Date().toDateString();
       if (localStorage.getItem("dftr_last_ping") !== today) {
         localStorage.setItem("dftr_last_ping", today);
