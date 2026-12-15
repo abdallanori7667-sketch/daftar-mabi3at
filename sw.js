@@ -3,7 +3,7 @@
    والنسخة الجديدة بتسيطر فورًا (skipWaiting + clients.claim) من غير
    إعادة تثبيت ومن غير المساس ببيانات المحل (LocalStorage منفصلة تمامًا
    عن كاش الملفات ده). */
-const APP_VERSION = "v19";
+const APP_VERSION = "v20";
 var CACHE = "daftar-" + APP_VERSION;
 var CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 

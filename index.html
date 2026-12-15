@@ -788,7 +788,7 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
         </div>
       </div>
       <p id="set-msg" class="dim" role="status" hidden></p>
-      <p class="dim" style="margin-top:8px">إصدار التطبيق: v19</p>
+      <p class="dim" style="margin-top:8px">إصدار التطبيق: v20</p>
     </div>
 
     <div class="card owner-only" id="set-card-close">
@@ -1277,7 +1277,15 @@ function normalizeState(d) {
   if (d.activation && d.activation.code) {
     var at = +d.activation.at || Date.now();
     s.activation = { shop: d.activation.shop || "", code: String(d.activation.code), at: at,
-      trialStart: +d.activation.trialStart || at };
+      trialStart: +d.activation.trialStart || at,
+      /* سلامة التاريخ (v20، إضافي): محلات قديمة بلا الحقول دي بتاخد قيم
+         بداية آمنة، ومفيش أي حقل قديم بيتغيّر أو بيتمسح */
+      verifiedStartAt: +d.activation.verifiedStartAt || 0,
+      lastKnownRealTime: +d.activation.lastKnownRealTime || 0,
+      lastVerifiedDeviceTime: +d.activation.lastVerifiedDeviceTime || 0,
+      maxSeenTimestamp: Math.max(at, +d.activation.maxSeenTimestamp || 0),
+      activeDaysCount: Math.max(0, Math.floor(+d.activation.activeDaysCount || 0)),
+      lastActiveDay: typeof d.activation.lastActiveDay === "string" ? d.activation.lastActiveDay : "" };
   }
   if (d.usedCodes && typeof d.usedCodes === "object") {
     Object.keys(d.usedCodes).forEach(function (k) { s.usedCodes[k] = String(d.usedCodes[k]); });
@@ -1577,13 +1585,69 @@ function fmtDT(ts) { return new Date(ts).toLocaleString("ar-SD"); }
 var ACTIVATION_ENDPOINT = "https://script.google.com/macros/s/AKfycbxPXnRtUw2bCe8KOCIxGiVqZSFJ5BJbZPcj4EbG44TgdDeewCAIOSryLk1fTaNTr-J0qw/exec";
 var PENDING_ACT_KEY = "dftr_pending_activations";
 
+/* ===== سلامة التاريخ (v20): ساعة جهاز راجعة لورا (واتساب قديم مثلاً)
+   ما تصفّرش التجربة ولا تمدّها، والعمل أوفلاين ما بيتحظرش أبداً بسببها.
+   مرساة الشبكة: ترويسة Date من طلب HEAD لنفس نطاق التطبيق — مقروءة لأنها
+   نفس النطاق، بعكس رد Apps Script اللي بييجي معتم (no-cors) وترويساته
+   غير مقروءة. لو فشل الطلب (أوفلاين/ملف محلي) بنكمل بالرتيب المحلي بس. */
+function touchClockIntegrity() {
+  if (DEMO || !S.activation) return false;
+  var a = S.activation, now = Date.now(), changed = false;
+  var maxSeen = Math.max(a.maxSeenTimestamp || 0, a.at || 0, now);
+  if (maxSeen !== a.maxSeenTimestamp) { a.maxSeenTimestamp = maxSeen; changed = true; }
+  /* يوم نشط واحد لكل يوم استخدام فريد، محسوب من أعلى وقت شفناه —
+     رجوع الساعة ليوم قديم ما بيعدّش يوم جديد ولا بينقّص العدّاد */
+  var key = dayKey(maxSeen);
+  if (!a.lastActiveDay || key > a.lastActiveDay) {
+    a.activeDaysCount = Math.max(0, Math.floor(a.activeDaysCount || 0)) + 1;
+    a.lastActiveDay = key; changed = true;
+  }
+  if (changed) persistState();
+  return changed;
+}
+function activationElapsedMs() {
+  var a = S.activation; if (!a) return 0;
+  var deviceElapsed = Math.max(0, (a.maxSeenTimestamp || a.at || 0) - (a.trialStart || a.at || 0));
+  var verifiedElapsed = (a.verifiedStartAt && a.lastKnownRealTime)
+    ? Math.max(0, a.lastKnownRealTime - a.verifiedStartAt) : 0;
+  var activeElapsed = Math.max(0, ((a.activeDaysCount || 1) - 1) * 86400000);
+  return Math.max(deviceElapsed, verifiedElapsed, activeElapsed);
+}
+function captureNetworkTime() {
+  if (DEMO || !S.activation || typeof fetch !== "function") return;
+  try {
+    if (!/^https?:$/.test(location.protocol)) return; /* ملف محلي: مفيش سيرفر */
+    fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then(function (res) {
+      var real = Date.parse(res.headers.get("date") || "");
+      if (!isFinite(real) || real < 1577836800000 || real > 4102444800000) return;
+      var a = S.activation; if (!a) return;
+      touchClockIntegrity();
+      if (!a.verifiedStartAt) {
+        /* أول مرساة: بداية التجربة الحقيقية = دلوقتي الحقيقي ناقص المنقضي
+           بساعة الجهاز (بيصحّح ساعة ثابتة التأخير زي حالة الواتساب القديم) */
+        a.verifiedStartAt = real - Math.max(0, (a.maxSeenTimestamp || a.at) - (a.trialStart || a.at));
+      }
+      if (real > (a.lastKnownRealTime || 0)) a.lastKnownRealTime = real;
+      a.lastVerifiedDeviceTime = Date.now();
+      persistState();
+      renderActInfo();
+    }).catch(function () { /* أوفلاين: الرتيب المحلي شغال، ومفيش أي حظر */ });
+  } catch (e) {}
+}
+function activationPayload(shop, code, at) {
+  var a = S.activation || {};
+  return { shop: shop, code: code, at: at, deviceTime: at,
+    maxSeenTime: a.maxSeenTimestamp || at, activeDays: a.activeDaysCount || 0 };
+}
+
 /* يسجّل التفعيل في قائمة انتظار محلية ثم يحاول إرساله للسيرفر.
    لا يمنع فتح التطبيق أبدًا: لو ما في إنترنت يبقى في القائمة ويُعاد إرساله عند الفتح التالي. */
 function reportActivation(shop, code, at) {
   if (DEMO) return; /* تجريبي: عدّاد التفعيل ما يتحركش */
   try {
     var pending = JSON.parse(localStorage.getItem(PENDING_ACT_KEY) || "[]");
-    pending.push({ shop: shop, code: code, at: at });
+    touchClockIntegrity();
+    pending.push(activationPayload(shop, code, at));
     localStorage.setItem(PENDING_ACT_KEY, JSON.stringify(pending));
   } catch (e) {}
   flushActivations();
@@ -1596,6 +1660,10 @@ function flushActivations() {
   if (!pending.length) return;
   if (!ACTIVATION_ENDPOINT || ACTIVATION_ENDPOINT.indexOf("/macros/s/") < 0) return;
   var item = pending[0];
+  /* عناصر معلّقة من قبل v20: نكمّل حقول سلامة التاريخ قبل الإرسال */
+  if (item.deviceTime == null) item.deviceTime = item.at;
+  if (item.maxSeenTime == null) item.maxSeenTime = (S.activation && S.activation.maxSeenTimestamp) || item.at;
+  if (item.activeDays == null) item.activeDays = (S.activation && S.activation.activeDaysCount) || 0;
   fetch(ACTIVATION_ENDPOINT, {
     method: "POST",
     mode: "no-cors",
@@ -1607,6 +1675,7 @@ function flushActivations() {
       rest.shift();
       localStorage.setItem(PENDING_ACT_KEY, JSON.stringify(rest));
       if (rest.length) flushActivations();
+      captureNetworkTime(); /* نجاح الإرسال = إحنا أونلاين: نحدّث مرساة الشبكة */
     } catch (e) {}
   }).catch(function () { /* يبقى في القائمة للفتح التالي */ });
 }
@@ -4655,7 +4724,9 @@ function renderActInfo() {
     '<div class="line"><span class="dim">المحل المفعّل</span><b>' + esc(a.shop) + "</b></div>" +
     '<div class="line"><span class="dim">كود التفعيل</span><b dir="ltr">' + esc(a.code) + "</b></div>" +
     '<div class="line"><span class="dim">تاريخ التفعيل</span><b>' + esc(fmtDT(a.at)) + "</b></div>" +
-    '<div class="line"><span class="dim">بداية فترة التجربة</span><b>' + esc(fmtDT(a.trialStart || a.at)) + "</b></div>" +
+    '<div class="line"><span class="dim">بداية فترة التجربة</span><b>' + esc(fmtDT(a.verifiedStartAt || a.trialStart || a.at)) + "</b></div>" +
+    '<div class="line"><span class="dim">أيام الاستخدام النشطة</span><b>' + esc(String(a.activeDaysCount || 0)) + "</b></div>" +
+    '<div class="line"><span class="dim">مدة الاستخدام المحسوبة</span><b>' + esc(String(Math.floor(activationElapsedMs() / 86400000) + 1)) + " يوم</b></div>" +
     '<p class="dim" style="line-height:1.8">فترة التجربة بدأت من تاريخ التفعيل — مدتها لسه ما اتحددت، والتطبيق مش هيتقفل بانتهائها حالياً.</p>';
 }
 function refreshGate() {
@@ -4673,7 +4744,9 @@ function tryActivate() {
   var bound = (S.usedCodes || {})[code];
   if (bound && bound !== shop) { fail("الكود ده مربوط بمحل تاني («" + bound + "») — كل كود بيفتح محل واحد بس"); return; }
   var now = Date.now();
-  S.activation = { shop: shop, code: code, at: now, trialStart: now }; /* التفعيل بيبدأ عدّاد فترة التجربة */
+  S.activation = { shop: shop, code: code, at: now, trialStart: now,
+    verifiedStartAt: 0, lastKnownRealTime: 0, lastVerifiedDeviceTime: 0,
+    maxSeenTimestamp: now, activeDaysCount: 1, lastActiveDay: dayKey(now) }; /* التفعيل بيبدأ عدّاد فترة التجربة */
   if (!S.usedCodes) S.usedCodes = {};
   S.usedCodes[code] = shop;
   S.settings.shopName = shop;
@@ -4691,6 +4764,7 @@ function tryActivate() {
   refreshGate();
   toast("تم تفعيل التطبيق لمحل " + shop + " — أهلاً بيك");
   reportActivation(shop, code, now); /* إشعار سيرفر عدّاد التفعيلات فقط — بلا رسالة واتساب */
+  captureNetworkTime(); /* مرساة وقت الشبكة الحقيقي من أول لحظة لو متصل */
 }
 
 /* ================= حسابات استلام التحويلات ================= */
@@ -5972,14 +6046,16 @@ function renderAll() {
   renderAll();
   applyShopTypeDefaults(); /* خانات القسم الافتراضية على مجال المحل من أول فتح */
   refreshGate(); /* لو التطبيق لسه ما اتفعّل، شاشة التفعيل بتقفل كل حاجة لحد إدخال كود صحيح */
+  touchClockIntegrity(); /* عدّ اليوم النشط وتثبيت أعلى وقت قبل أي حساب */
   flushActivations(); /* إرسال أي تفعيلات معلّقة من فتحات سابقة بدون إنترنت */
+  captureNetworkTime(); /* تحديث مرساة الشبكة عند كل فتح متصل */
   /* إشارة نشاط يومية بموافقة التفعيل: اسم المحل + الكود + وقت الفتح فقط */
   try {
     if (!DEMO && S.activation && S.activation.shop) {
       var today = new Date().toDateString();
       if (localStorage.getItem("dftr_last_ping") !== today) {
         localStorage.setItem("dftr_last_ping", today);
-        fetch(ACTIVATION_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ shop: S.activation.shop, code: "ACTIVITY", at: Date.now() }) }).catch(function () {});
+        fetch(ACTIVATION_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(activationPayload(S.activation.shop, "ACTIVITY", Date.now())) }).catch(function () {});
       }
     }
   } catch (e) {}
