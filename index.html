@@ -788,7 +788,7 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
         </div>
       </div>
       <p id="set-msg" class="dim" role="status" hidden></p>
-      <p class="dim" style="margin-top:8px">إصدار التطبيق: v20</p>
+      <p class="dim" style="margin-top:8px">إصدار التطبيق: v21</p>
     </div>
 
     <div class="card owner-only" id="set-card-close">
@@ -1055,9 +1055,10 @@ document.addEventListener("click", function (e) {
 /* ================= الحالة والحفظ ================= */
 var KEY = "daftar_file_v1";
 var OLD_KEY = "daftar_full_state_v5"; // مفتاح النسخة القديمة — للترحيل مرة واحدة
-var CHANNELS = ["تحويل بنكي", "محفظة إلكترونية", "تطبيق دفع", "أخرى"];
-/* قنوات قديمة من نسخ سابقة (أسماء تطبيقات دفع محلية) تظهر في السجلات التاريخية
-   باسم عام واحد — القيمة المخزنة نفسها ما بتتغيرش */
+var CHANNELS = ["بنكك", "برافو", "أوكاش", "فوري", "ماي كاشي", "ساهل", "تحويل بنكي", "محفظة إلكترونية", "تطبيق دفع", "أخرى"];
+/* قنوات التحويل السودانية بأسمائها أولًا (v21) ثم العامة — القيمة المخزنة
+   في transferApp نص كما هي، والفواتير القديمة بقيم عامة تظهر كما هي،
+   وأي قيمة قديمة باسم تطبيق تظهر باسمها الحقيقي (عرض فقط، بلا تعديل مخزن) */
 function channelLabel(c) { return CHANNELS.indexOf(c) >= 0 ? c : (c ? "تحويل بنكي" : "—"); }
 var GENERAL_SECTION = "عام"; /* فئة الأصناف القديمة اللي كانت «قطع غيار سيارات» أو بدون فئة: تظهر في القوائم والفلاتر والتقارير بس ما بتتعرض كخيار عند إضافة صنف جديد */
 var PHARMACY_SECTION = "صيدلية";
