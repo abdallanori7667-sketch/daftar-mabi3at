@@ -146,6 +146,7 @@ button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:
 #activation-gate{position:fixed;inset:0;z-index:90;background:var(--bg);
   display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 #activation-gate[hidden]{display:none!important}
+#wa-prompt[hidden]{display:none!important}
 .gate-card{background:var(--surface);color:var(--text);border-radius:14px;padding:20px 16px;
   width:100%;max-width:400px;box-shadow:0 4px 24px rgba(0,0,0,.15)}
 .gate-card h2{margin:0 0 6px;font-size:20px;text-align:center}
@@ -209,6 +210,8 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
     <button type="button" class="btn-ghost btn-block theme-btn" style="margin-top:8px" aria-label="تبديل المظهر"><span class="theme-ico">📱</span> <span class="theme-txt">المظهر: تلقائي</span></button>
     <label class="lbl"><span>اسم المحل</span>
       <input id="act-shop" placeholder="مثال: بقالة النور" aria-label="اسم المحل للتفعيل"></label>
+    <label class="lbl"><span>رقم واتساب المحل</span>
+      <input id="act-wa" type="tel" inputmode="tel" placeholder="مثال: 2499XXXXXXXX" dir="ltr" style="text-align:center" aria-label="رقم واتساب المحل"></label>
     <label class="lbl"><span>كود التفعيل</span>
       <input id="act-code" placeholder="DFT-XXXX-XXXX" dir="ltr" style="text-align:center;letter-spacing:1px" aria-label="كود التفعيل"></label>
     <p id="act-err" class="err" role="alert" hidden></p>
@@ -217,7 +220,19 @@ html[data-theme="dark"] #demo-banner{background:#422006;color:#fde68a}
     <div class="gate-or">أو جرّب الأول من غير كود</div>
     <button type="button" class="btn-ghost btn-block gate-demo-btn" id="demo-btn">▶ تجربة فورية ببيانات جاهزة</button>
     <p class="dim" style="text-align:center;line-height:1.8;margin:6px 0 0">بيانات تجريبية جاهزة للتجربة بس — ما بتتحفظش وما بتمس بياناتك الحقيقية.</p>
-    <p class="dim" style="line-height:1.8;margin-top:10px">بالتفعيل انت موافق إن التطبيق يبعت إشارة نشاط بسيطة (اسم المحل ووقت الفتح) لصاحب التطبيق عشان تحسين الخدمة. بيانات مبيعاتك بتفضل على جهازك.</p>
+    <p class="dim" style="line-height:1.8;margin-top:10px">بالتفعيل انت موافق إن التطبيق يبعت إشارة نشاط بسيطة (اسم المحل ورقم واتساب المحل ووقت الفتح) لصاحب التطبيق عشان تحسين الخدمة. بيانات مبيعاتك بتفضل على جهازك.</p>
+  </div>
+</div>
+
+<div id="wa-prompt" hidden role="dialog" aria-label="رقم واتساب المحل" style="position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="gate-card" style="max-width:420px;width:100%">
+    <h2>رقم واتساب المحل</h2>
+    <p class="dim" style="text-align:center;line-height:1.8">عشان نقدر نتواصل معاك للدعم والتحديثات، اكتب رقم واتساب المحل. تقدر تتخطى وتكمل شغلك عادي.</p>
+    <label class="lbl"><span>رقم واتساب المحل</span>
+      <input id="wa-prompt-input" type="tel" inputmode="tel" placeholder="مثال: 2499XXXXXXXX" dir="ltr" style="text-align:center" aria-label="رقم واتساب المحل"></label>
+    <p id="wa-prompt-err" class="err" role="alert" hidden></p>
+    <button type="button" class="btn-main btn-block" id="wa-prompt-save">حفظ الرقم</button>
+    <button type="button" class="btn-ghost btn-block" id="wa-prompt-skip" style="margin-top:8px">تخطي الآن</button>
   </div>
 </div>
 
@@ -1278,7 +1293,7 @@ function normalizeState(d) {
   }
   if (d.activation && d.activation.code) {
     var at = +d.activation.at || Date.now();
-    s.activation = { shop: d.activation.shop || "", code: String(d.activation.code), at: at,
+    s.activation = { shop: d.activation.shop || "", code: String(d.activation.code), wa: typeof d.activation.wa === "string" ? d.activation.wa : "", at: at,
       trialStart: +d.activation.trialStart || at,
       /* سلامة التاريخ (v20، إضافي): محلات قديمة بلا الحقول دي بتاخد قيم
          بداية آمنة، ومفيش أي حقل قديم بيتغيّر أو بيتمسح */
@@ -1638,7 +1653,7 @@ function captureNetworkTime() {
 }
 function activationPayload(shop, code, at) {
   var a = S.activation || {};
-  return { shop: shop, code: code, at: at, deviceTime: at,
+  return { shop: shop, code: code, wa: a.wa || "", at: at, deviceTime: at,
     maxSeenTime: a.maxSeenTimestamp || at, activeDays: a.activeDaysCount || 0 };
 }
 
@@ -1666,6 +1681,7 @@ function flushActivations() {
   if (item.deviceTime == null) item.deviceTime = item.at;
   if (item.maxSeenTime == null) item.maxSeenTime = (S.activation && S.activation.maxSeenTimestamp) || item.at;
   if (item.activeDays == null) item.activeDays = (S.activation && S.activation.activeDaysCount) || 0;
+  if (item.wa == null) item.wa = (S.activation && S.activation.wa) || "";
   fetch(ACTIVATION_ENDPOINT, {
     method: "POST",
     mode: "no-cors",
@@ -4735,6 +4751,17 @@ function refreshGate() {
   $("activation-gate").hidden = DEMO || isActivated(); /* التجريبي بيفتح من غير كود، والتفعيل الحقيقي ما بيتغيرش */
   renderActInfo();
 }
+function normalizeWa(raw) { return toLatinDigits(raw || "").replace(/[^0-9]/g, ""); }
+function validWa(wa) { return /^[0-9]{9,15}$/.test(wa); }
+function maybeShowWaPrompt() {
+  if (DEMO || !isActivated() || (S.activation && S.activation.wa)) return;
+  try { if (localStorage.getItem("dftr_wa_prompt_seen")) return; } catch (e) {}
+  $("wa-prompt").hidden = false;
+}
+function closeWaPrompt() {
+  try { localStorage.setItem("dftr_wa_prompt_seen", "1"); } catch (e) {}
+  $("wa-prompt").hidden = true;
+}
 function tryActivate() {
   if (DEMO) return; /* التفعيل الحقيقي بره الوضع التجريبي بس */
   var shop = $("act-shop").value.trim();
@@ -4742,11 +4769,13 @@ function tryActivate() {
   var err = $("act-err");
   function fail(msg) { err.textContent = msg; err.hidden = false; }
   if (!shop) { fail("اكتب اسم المحل الأول"); return; }
+  var wa = normalizeWa($("act-wa").value);
+  if (!validWa(wa)) { fail("اكتب رقم واتساب المحل صحيح (أرقام بس، مع كود الدولة)"); return; }
   if (ACT_CODES.indexOf(code) < 0) { fail("كود التفعيل غير صحيح — راجع الكود وحاول تاني"); return; }
   var bound = (S.usedCodes || {})[code];
   if (bound && bound !== shop) { fail("الكود ده مربوط بمحل تاني («" + bound + "») — كل كود بيفتح محل واحد بس"); return; }
   var now = Date.now();
-  S.activation = { shop: shop, code: code, at: now, trialStart: now,
+  S.activation = { shop: shop, code: code, wa: wa, at: now, trialStart: now,
     verifiedStartAt: 0, lastKnownRealTime: 0, lastVerifiedDeviceTime: 0,
     maxSeenTimestamp: now, activeDaysCount: 1, lastActiveDay: dayKey(now) }; /* التفعيل بيبدأ عدّاد فترة التجربة */
   if (!S.usedCodes) S.usedCodes = {};
@@ -6049,6 +6078,17 @@ function renderAll() {
   applyShopTypeDefaults(); /* خانات القسم الافتراضية على مجال المحل من أول فتح */
   refreshGate(); /* لو التطبيق لسه ما اتفعّل، شاشة التفعيل بتقفل كل حاجة لحد إدخال كود صحيح */
   touchClockIntegrity(); /* عدّ اليوم النشط وتثبيت أعلى وقت قبل أي حساب */
+  $("wa-prompt-skip").onclick = closeWaPrompt;
+  $("wa-prompt-save").onclick = function () {
+    var wa = normalizeWa($("wa-prompt-input").value);
+    var werr = $("wa-prompt-err");
+    if (!validWa(wa)) { werr.textContent = "اكتب رقم واتساب صحيح (أرقام بس، مع كود الدولة)"; werr.hidden = false; return; }
+    if (S.activation) { S.activation.wa = wa; store(); }
+    closeWaPrompt();
+    toast("اتحفظ رقم واتساب المحل — شكرًا");
+    try { fetch(ACTIVATION_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(activationPayload(S.activation.shop, "ACTIVITY", Date.now())) }).catch(function () {}); } catch (e) {}
+  };
+  maybeShowWaPrompt(); /* مفعّل قديم بلا رقم: طلب مرة واحدة بدون حظر */
   flushActivations(); /* إرسال أي تفعيلات معلّقة من فتحات سابقة بدون إنترنت */
   captureNetworkTime(); /* تحديث مرساة الشبكة عند كل فتح متصل */
   /* إشارة نشاط يومية بموافقة التفعيل: اسم المحل + الكود + وقت الفتح فقط */
